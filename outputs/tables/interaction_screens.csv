@@ -1,4 +1,0 @@
-subgroup,z,p_value,note
-new vs rest,1.6501117455962933,0.09892008286429732,exploratory Wald interaction screen; no multiplicity correction; hypothesis-generating only
-established vs rest,-0.34356054968220534,0.7311767973984973,exploratory Wald interaction screen; no multiplicity correction; hypothesis-generating only
-dormant vs rest,-1.9286853676491678,0.053769933849927565,exploratory Wald interaction screen; no multiplicity correction; hypothesis-generating only
