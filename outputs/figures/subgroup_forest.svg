@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320" font-family="sans-serif">
+<style>.t{font-size:13px;fill:#222}.s{font-size:11px;fill:#555}.h{font-size:17px;font-weight:bold;fill:#111}</style>
+<text x="20" y="26" class="h">CTR difference by tenure segment (exploratory)</text>
+<text x="20" y="52" class="t">Pre-specified subgroups · 95% Newcombe CIs · segment effects are hypothesis-generating only</text>
+<line x1="326.4" y1="70" x2="326.4" y2="260" stroke="#333" stroke-width="2"/>
+<text x="20" y="96" class="t">new</text>
+<line x1="338.0" y1="92" x2="505.9" y2="92" stroke="#1f5fa6" stroke-width="3"/>
+<circle cx="421.7" cy="92" r="5" fill="#1f5fa6"/>
+<text x="515.9" y="96" class="s">+0.68pp [+0.08, +1.28]</text>
+<text x="20" y="138" class="t">established</text>
+<line x1="298.9" y1="134" x2="414.8" y2="134" stroke="#1f5fa6" stroke-width="3"/>
+<circle cx="356.8" cy="134" r="5" fill="#1f5fa6"/>
+<text x="424.8" y="138" class="s">+0.22pp [-0.20, +0.63]</text>
+<text x="20" y="180" class="t">dormant</text>
+<line x1="227.0" y1="176" x2="366.7" y2="176" stroke="#1f5fa6" stroke-width="3"/>
+<circle cx="297.0" cy="176" r="5" fill="#1f5fa6"/>
+<text x="376.7" y="180" class="s">-0.21pp [-0.71, +0.29]</text>
+<text x="20" y="222" class="t">Overall (primary)</text>
+<line x1="323.2" y1="218" x2="404.6" y2="218" stroke="#1f5fa6" stroke-width="3"/>
+<circle cx="363.9" cy="218" r="5" fill="#1f5fa6"/>
+<text x="414.6" y="222" class="s">+0.27pp [-0.02, +0.56]</text>
+<text x="20" y="312" class="s">EMAIL-2026-014 · synthetic illustrative data · fixed-horizon analysis</text>
+</svg>

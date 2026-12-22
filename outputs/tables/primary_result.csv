@@ -1,0 +1,2 @@
+metric,family,a_n,a_events,a_rate_pct,b_n,b_events,b_rate_pct,diff_pp,diff_ci_low_pp,diff_ci_high_pp,relative_risk,relative_risk_ci_low,relative_risk_ci_high,uplift_pct,z,p_value,mde_pp_at_design
+click_through_rate_per_delivered,primary,23549,589,2.5011677778249606,23554,652,2.768107327842405,0.2669395500174442,-0.02248075721257739,0.556832275221727,1.1067259671198777,0.9914988347149197,1.235344231795896,10.672596711987769,1.808603607052217,0.07051260771720846,0.44999999999999996

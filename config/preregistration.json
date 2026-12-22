@@ -1,0 +1,56 @@
+{
+  "experiment_id": "EMAIL-2026-014",
+  "experiment_name": "Benefit-led subject line + personalised preview text vs generic newsletter subject",
+  "preregistered_at": "2026-11-27T10:00:00+05:30",
+  "experiment_window": {
+    "send_at": "2026-12-01T09:00:00+05:30",
+    "attribution_window_days": 7,
+    "analysis_at": "2026-12-15T10:00:00+05:30"
+  },
+  "randomization": {
+    "unit": "subscriber (user_id)",
+    "allocation": [0.5, 0.5],
+    "target_assigned_per_arm": 24000
+  },
+  "variants": {
+    "A_control": "Subject: 'Your December update is here' / generic preview text",
+    "B_treatment": "Subject: 'Your member rewards are ready, {{first_name}}' / benefit-led preview text"
+  },
+  "primary_metric": {
+    "name": "click_through_rate_per_delivered",
+    "definition": "clicked / delivered, per randomised subscriber, within 7 days of send",
+    "baseline_assumption": 0.03,
+    "relative_mde": 0.15,
+    "alpha": 0.05,
+    "alpha_sidedness": "two-sided",
+    "power": 0.80
+  },
+  "secondary_metrics": [
+    {"name": "open_rate_per_delivered", "definition": "opened / delivered (diagnostic only: Apple Mail Privacy Protection inflates machine opens)"},
+    {"name": "click_to_open_rate", "definition": "clicked / opened (diagnostic only, same MPP caveat)"},
+    {"name": "conversion_rate_per_delivered", "definition": "converted / delivered within 7 days"}
+  ],
+  "guardrails": [
+    {"name": "unsubscribe_rate_per_delivered", "margin_pp": 0.10, "rule": "upper bound of two-sided 95% Newcombe CI for (B-A) must be < margin"},
+    {"name": "spam_complaint_rate_per_delivered", "margin_pp": 0.03, "rule": "upper bound of two-sided 95% Newcombe CI for (B-A) must be < margin"}
+  ],
+  "minimum_worthwhile_effect_pp": 0.15,
+  "decision_rule": {
+    "invalid": "SRM p < 0.001 or a critical data-quality check fails -> do not decide; investigate and re-randomise",
+    "do_not_ship_guardrail": "any guardrail upper CI bound >= its margin -> do not ship B",
+    "ship": "primary p < 0.05 AND Newcombe 95% CI for (B-A) entirely above 0 AND all guardrails pass AND no invalid condition",
+    "do_not_ship_futility": "upper bound of primary 95% CI < minimum_worthwhile_effect -> even the optimistic bound is too small to matter; abandon B",
+    "extend_replicate": "otherwise (CI includes 0 but upper bound >= minimum worthwhile effect) -> inconclusive; run a fresh, adequately powered replication. Do not pool peeks without an alpha-spending plan."
+  },
+  "multiplicity": "Primary metric tested once at alpha=0.05. Secondary family Holm-adjusted. Secondaries can never override the primary decision rule.",
+  "sequential_monitoring": "Fixed-horizon analysis only. No early stopping, no peeking before the attribution window closes.",
+  "prespecified_subgroups": ["tenure_segment (new / established / dormant)"],
+  "prespecified_sensitivities": [
+    "exclude suspected bot clicks (suspected_bot_click = 1)",
+    "open-based diagnostics repeated excluding Apple Mail clients (MPP-affected)"
+  ],
+  "exclusions": [
+    "undelivered (hard bounce) from delivered denominators",
+    "no other post-assignment exclusions from the primary (ITT on delivered) analysis"
+  ]
+}

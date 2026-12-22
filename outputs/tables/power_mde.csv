@@ -1,0 +1,2 @@
+metric,baseline_assumption_pct,relative_mde_pct,absolute_mde_at_design_pp,alpha,power,planned_delivered_per_arm,target_assigned_per_arm,achieved_delivered_per_arm_A,achieved_delivered_per_arm_B,achieved_mde_pp_at_control_rate,achieved_mde_relative_pct,note
+click_through_rate_per_delivered,3.0,15.0,0.44999999999999996,0.05,0.8,24193,24000,23549,23554,0.4031630024264864,16.11899073708205,"Achieved MDE uses observed control rate; interpret via the CI, not post-hoc observed power."
