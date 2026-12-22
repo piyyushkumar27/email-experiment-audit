@@ -9,6 +9,7 @@ ARM_LABEL = {"mens": "Men's E-Mail", "womens": "Women's E-Mail", "control": "No 
 
 def money(x): return f"€{x:,.2f}"
 def pp(x): return f"{x * 100:+.2f} pp"
+def fmt_p(p): return "p<0.0001" if p < 0.0001 else f"p={p:.4f}"
 
 def find(pr, metric, arm):
     return pr[(pr.metric == metric) & (pr.arm == arm)].iloc[0]
@@ -79,12 +80,12 @@ Primary metric pre-registered as spend per customer; guardrail visit rate; decis
 analysis fixed in `DESIGN.md` before results were examined.
 
 **Data quality:** {int(qd['rows']):,} rows; missing values {int(qd['missing_values_total'])}; \
-duplicate rows {int(qd['duplicate_rows'])}; arms — control {int(qd['n_control']):,}, \
+duplicate rows {int(qd['duplicate_rows'])} (identical rows on all columns — retained, since the dataset is an experiment and dropping would break randomisation); arms — control {int(qd['n_control']):,}, \
 men {int(qd['n_mens']):,}, women {int(qd['n_womens']):,}. No records dropped.
 
 ## Primary result (spend per customer vs control)
-- Men's E-Mail: {money(ms['diff'])} (95% CI [{money(ms.ci_low)}, {money(ms.ci_high)}], p={ms.p_value:.4f})
-- Women's E-Mail: {money(ws['diff'])} (95% CI [{money(ws.ci_low)}, {money(ws.ci_high)}], p={ws.p_value:.4f})
+- Men's E-Mail: {money(ms['diff'])} (95% CI [{money(ms.ci_low)}, {money(ms.ci_high)}], {fmt_p(ms.p_value)})
+- Women's E-Mail: {money(ws['diff'])} (95% CI [{money(ws.ci_low)}, {money(ws.ci_high)}], {fmt_p(ws.p_value)})
 
 ## Segment result
 {seg_text}

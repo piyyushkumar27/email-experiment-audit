@@ -137,11 +137,6 @@ def load_and_check() -> pd.DataFrame:
     assert ((df["spend"] > 0) == (df["conversion"] == 1)).all(), "spend/conversion mismatch"
 
     df["arm"] = df["segment"].map(ARM_MAP)
-    # Source-spelling fix documented in DESIGN.md: 'Surburban' -> 'Suburban'.
-    df["zip_code"] = df["zip_code"].replace({"Surburban": "Suburban"})
-    df["recency_band"] = pd.cut(
-        df["recency"], bins=[0, 3, 6, 12], labels=["1-3", "4-6", "7-12"]
-    ).astype(str)
     return df
 
 
@@ -189,14 +184,14 @@ def main() -> None:
     pd.DataFrame(power_rows).to_csv(REPORTS / "power.csv", index=False)
 
     # ---- segment results (Holm across the whole family) -------------------
+    # Originally pre-registered segment family ONLY (DESIGN.md section 5):
+    # history_segment, channel, newbie. An earlier build also ran mens,
+    # womens, zip_code and recency_band; those were removed and the analysis
+    # re-run on this family (see the correction note in DESIGN.md).
     segment_defs = [
-        ("newbie", ["0", "1"]),
-        ("mens", ["0", "1"]),
-        ("womens", ["0", "1"]),
-        ("zip_code", ["Urban", "Suburban", "Rural"]),
-        ("channel", ["Phone", "Web", "Multichannel"]),
         ("history_segment", sorted(df["history_segment"].unique())),
-        ("recency_band", ["1-3", "4-6", "7-12"]),
+        ("channel", ["Phone", "Web", "Multichannel"]),
+        ("newbie", ["0", "1"]),
     ]
     seg_rows = []
     for col, values in segment_defs:
