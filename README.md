@@ -9,9 +9,13 @@ and segment analysis pre-registered in [`DESIGN.md`](DESIGN.md) before results
 were examined. Every number in [`MEMO.md`](MEMO.md) is generated from
 `reports/*.csv` — nothing is hand-typed.
 
-TODO: add the live GitHub Pages URL here after the first successful deploy.
-TODO: confirm the dataset attribution/licence wording Hillstrom requires.
-TODO: add a maintainer contact for questions about the analysis.
+- **Primary result:** Men's E-Mail **+€0.77** spend per customer vs control
+  (95% CI [€0.49, €1.05], p<0.0001); Women's E-Mail +€0.42 [€0.17, €0.68].
+- **Decision:** **Ship Men's E-Mail** — expected impact ≈ €7,698.27 per 10,000
+  customers (spend is revenue, not profit; see MEMO.md caveats).
+- **Strongest segment (exploratory):** `newbie=1`, Men's E-Mail **+€0.96**
+  (95% CI [€0.59, €1.33], Holm p=1.52e-05, 72-comparison family).
+- **Live report:** https://piyyushkumar27.github.io/email-experiment-audit/
 
 ## Decision
 

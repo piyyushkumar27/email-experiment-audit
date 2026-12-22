@@ -4,18 +4,18 @@
 
 **Design:** 64,000 customers randomised 1:1:1 into Men's E-Mail, Women's E-Mail, and No E-Mail. Primary metric pre-registered as spend per customer; guardrail visit rate; decision rule and segment analysis fixed in `DESIGN.md` before results were examined.
 
-**Data quality:** 64,000 rows; missing values 0; duplicate rows 6562; arms — control 21,306, men 21,307, women 21,387. No records dropped.
+**Data quality:** 64,000 rows; missing values 0; duplicate rows 6562 (identical rows on all columns — retained, since the dataset is an experiment and dropping would break randomisation); arms — control 21,306, men 21,307, women 21,387. No records dropped.
 
 ## Primary result (spend per customer vs control)
-- Men's E-Mail: €0.77 (95% CI [€0.49, €1.05], p=0.0000)
+- Men's E-Mail: €0.77 (95% CI [€0.49, €1.05], p<0.0001)
 - Women's E-Mail: €0.42 (95% CI [€0.17, €0.68], p=0.0011)
 
 ## Segment result
-69 segment comparisons survive Holm correction at 0.05. Largest effects:
+32 segment comparisons survive Holm correction at 0.05. Largest effects:
 
-- `recency_band=1-3`, Men's E-Mail: spend_per_customer difference €1.05 (95% CI [€0.46, €1.63], Holm p=0.0304)
-- `newbie=1`, Men's E-Mail: spend_per_customer difference €0.96 (95% CI [€0.59, €1.33], Holm p=2.62e-05)
-- `mens=1`, Men's E-Mail: spend_per_customer difference €0.90 (95% CI [€0.46, €1.33], Holm p=0.00385)
+- `newbie=1`, Men's E-Mail: spend_per_customer difference €0.96 (95% CI [€0.59, €1.33], Holm p=1.52e-05)
+- `channel=Web`, Men's E-Mail: spend_per_customer difference €0.85 (95% CI [€0.40, €1.30], Holm p=0.0106)
+- `newbie=1`, Women's E-Mail: spend_per_customer difference €0.73 (95% CI [€0.40, €1.06], Holm p=0.000704)
 
 ## Decision
 **Ship Men's E-Mail.** The 95% CI on spend-per-customer vs control is [€0.49, €1.05] (point estimate €0.77), excluding zero, and the visit-rate guardrail does not decline significantly. Expected impact: about €7,698.27 per 10,000 customers.

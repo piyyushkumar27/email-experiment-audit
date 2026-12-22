@@ -79,20 +79,27 @@ per (metric × mens/womens) — 6 rows — with `arm` ∈ {`mens`, `womens`},
 
 ## 5. Segment analysis (exploratory heterogeneity)
 
-Pre-specified segmentations (all pre-treatment), each compared against control
-*within* the segment, for both treatment arms:
+Originally pre-registered segmentations — these three only (all pre-treatment),
+each compared against control *within* the segment, for both treatment arms:
 
-- `newbie` (0/1), `mens` (0/1), `womens` (0/1)
-- `zip_code` (Urban / Suburban / Rural; source spelling "Surburban" relabelled)
-- `channel` (Phone / Web / Multichannel)
 - `history_segment` (the 7 prior-spend bands)
-- `recency_band` (1–3, 4–6, 7–12 months since last purchase, derived from `recency`)
+- `channel` (Phone / Web / Multichannel)
+- `newbie` (0/1)
 
-Segment tests are run for `spend_per_customer`, `conversion_rate`, and `visit_rate`.
-The **Holm family is every segment comparison in `reports/segment_results.csv`**;
-only comparisons with Holm-adjusted p < 0.05 are reported in the memo as surviving
-segment effects, and even then they are exploratory (no interaction claim is made
-from within-segment significance alone). If none survives, the memo must say so.
+Segment tests are run for `spend_per_customer`, `conversion_rate`, and `visit_rate`:
+12 segment groups × 2 arms × 3 metrics = 72 comparisons. The **Holm family is
+every comparison in `reports/segment_results.csv`**; only comparisons with
+Holm-adjusted p < 0.05 are reported in the memo as surviving segment effects, and
+even then they are exploratory (no interaction claim is made from within-segment
+significance alone). If none survives, the memo must say so.
+
+> **Correction note (2026-12-22).** An earlier build of this file listed four
+> additional segmentations (`mens`, `womens`, `zip_code`, `recency_band`) that
+> were **not** in the originally pre-registered set above. That build's segment
+> results are superseded: the additional segmentations were removed,
+> `analyze.py` was re-run on the original three-segment family, and no finding
+> from the expanded set is relied upon anywhere. The primary decision rule
+> (§4) is unchanged and was never segment-driven.
 
 ## 6. Power / minimum detectable effects (`reports/power.csv`)
 
@@ -106,7 +113,9 @@ than recommending an underpowered rerun.
 ## 7. Data-quality checks (`reports/quality.csv`)
 
 Reported, never silently cleaned: row count; total missing cells; exact-duplicate
-rows (kept — with no customer ID, identical rows may be distinct customers);
+rows (identical on all columns — retained, since the dataset is an
+experiment and dropping would break randomisation; with no customer ID,
+identical rows may also be distinct customers);
 per-arm counts. `analyze.py` additionally asserts the expected schema, arm labels,
 64,000 rows, and logical consistency (conversion/spend only where recorded) and
 fails loudly otherwise.
