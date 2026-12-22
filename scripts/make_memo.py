@@ -113,7 +113,35 @@ A guardrail failure (significant visit-rate decline) would also block any ship r
     (SITE / "index.html").write_text(
         build_site_html(payload, pr, seg, pw, q, qd, decision, kind, arm, info, sig)
     )
-    print("Wrote MEMO.md and site/index.html")
+    write_points_json()
+    print("Wrote MEMO.md, site/index.html and site/points.json")
+
+
+def write_points_json():
+    """Deterministic 12,000-customer sample -> site/points.json for the 3D hero.
+
+    Presentation only: reads the raw CSV (data/raw/hillstrom.csv, fetched and
+    checksum-verified by scripts/download.py) and writes
+    {"sample": 12000, "total": 64000, "points": [[armIdx, visit, conv, spend], ...]}
+    with armIdx 0=control / 1=men / 2=women and spend rounded to 2dp.
+    Sample: random.Random(42).sample, indices sorted — stable across leases.
+    """
+    import random
+    raw = pathlib.Path("data/raw/hillstrom.csv")
+    if not raw.exists():
+        raise SystemExit("data/raw/hillstrom.csv not found — run "
+                         "python scripts/download.py first (points.json needs the raw CSV).")
+    df = pd.read_csv(raw, usecols=["segment", "visit", "conversion", "spend"])
+    arm_idx = {"No E-Mail": 0, "Mens E-Mail": 1, "Womens E-Mail": 2}
+    idx = sorted(random.Random(42).sample(range(len(df)), 12000))
+    sub = df.iloc[idx]
+    points = [[arm_idx[s], int(v), int(c), round(float(sp), 2)]
+              for s, v, c, sp in zip(sub.segment, sub.visit, sub.conversion, sub.spend)]
+    out = SITE / "points.json"
+    out.write_text(json.dumps(
+        {"sample": len(points), "total": int(len(df)), "points": points},
+        separators=(",", ":")))
+    return out
 
 def clean_segment_value(col, value):
     """'5) $500 - $750' -> '$500–$750' for history_segment; unchanged otherwise."""
@@ -270,6 +298,24 @@ def build_site_html(payload, pr, seg, pw, q, qd, decision, kind, arm, info, sig)
     }
     chart_json = json.dumps(chart_data).replace("</", "<\\/")
 
+    # --- hero fallback: server-rendered spend-by-arm bars (dark panel) ---
+    # Shown with JS off, under prefers-reduced-motion, or if WebGL fails;
+    # replaced by the 3D canvas only when the module script starts cleanly.
+    fb_vals = [(k, payload["arms"][k]["spend_per_customer"]) for k in ["control", "mens", "womens"]]
+    fb_max = max(v for _, v in fb_vals) or 1
+    fb_parts, fy = [], 18
+    for k, v in fb_vals:
+        bw = max(2, v / fb_max * 330)
+        fb_parts.append(f'<text x="8" y="{fy + 16}" class="lab">{esc(labels[k])}</text>')
+        fb_parts.append(f'<rect x="170" y="{fy}" width="{bw:.1f}" height="22" fill="{colors[k]}"/>')
+        fb_parts.append(f'<text x="{170 + bw + 10:.1f}" y="{fy + 16}">{money(v)}</text>')
+        fy += 44
+    hero_fallback_svg = (
+        f'<svg viewBox="0 0 720 150" role="img" aria-label="Spend per customer by arm: '
+        f'control {money(fb_vals[0][1])}, men {money(fb_vals[1][1])}, women {money(fb_vals[2][1])}">'
+        + "".join(fb_parts) + "</svg>"
+    )
+
     source = payload.get("source", {})
     sha = esc(str(source.get("sha256", "")))
     md5 = esc(str(source.get("md5", "")))
@@ -335,6 +381,47 @@ ul.limits li::before{content:"–";position:absolute;left:0;color:var(--muted)}
 footer{max-width:860px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:.87rem;border-top:1px solid var(--hairline);padding-top:16px}
 footer a{color:var(--accent)}
 code{font-family:var(--mono);font-size:.9em}
+/* --- 3D hero (presentation only; flat fallback is server-rendered) --- */
+.hero3d{position:relative;background:#0B1020;border-radius:6px;overflow:hidden;height:520px;margin:0 0 24px;color:#EDF0F6}
+.hero-text{position:absolute;top:0;left:0;right:0;z-index:4;padding:26px 28px 0;pointer-events:none}
+.hero-text .kicker{color:#8FE3D0}
+.hero-text h1{color:#FAF7F2}
+.hero-text .subtitle{color:#C7D0DF}
+.hero-text .meta{color:#9AA7BC;margin:0}
+.hero-text .meta a{color:#9FD8C9}
+.hero-text a{pointer-events:auto}
+#hero-canvas-wrap{position:absolute;inset:0}
+#hero-canvas-wrap[hidden]{display:none}
+#hero-canvas{position:absolute;inset:0}
+#hero-canvas canvas{display:block;width:100%!important;height:100%!important}
+.hero-fallback{position:absolute;left:0;right:0;bottom:54px;z-index:2;padding:0 28px}
+.hero-fallback svg{width:100%;height:auto;display:block;max-width:640px}
+.hero-fallback svg text{font-family:var(--mono);font-size:13px;fill:#DDE4EF}
+.hero-fallback svg text.lab{font-family:var(--sans);font-size:13px}
+.hero-fallback .chart-note{color:#9AA7BC}
+.hero3d.has-3d .hero-fallback{display:none}
+.cluster-label{position:absolute;z-index:3;transform:translate(-50%,-100%);font-family:var(--mono);
+  font-size:11px;letter-spacing:.08em;color:#E8EDF5;background:rgba(11,16,32,.55);padding:2px 8px;
+  border-radius:999px;pointer-events:none;white-space:nowrap}
+.hero-caption{position:absolute;left:28px;bottom:16px;z-index:3;font-size:.82rem;color:#9AA7BC;
+  font-family:var(--mono);pointer-events:none;margin:0}
+.hero-controls{position:absolute;right:16px;bottom:14px;z-index:5;display:flex;gap:8px}
+.hero-controls[hidden]{display:none}
+.hero-controls button{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#EDF0F6;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:7px 12px;cursor:pointer}
+.hero-controls button:hover{background:rgba(255,255,255,.16)}
+.hero-controls button:focus-visible{outline:2px solid #8FE3D0;outline-offset:2px}
+.hero-tooltip{position:absolute;z-index:6;pointer-events:none;background:#101828;
+  border:1px solid rgba(255,255,255,.25);color:#EDF0F6;font-family:var(--mono);font-size:12px;
+  line-height:1.5;padding:8px 10px;border-radius:4px;white-space:nowrap;display:none}
+@media (max-width:480px){
+  .hero3d{height:460px}
+  .hero-text{padding:20px 18px 0}
+  .hero-text .subtitle{font-size:.95rem}
+  .hero-fallback{padding:0 18px;bottom:84px}
+  .hero-caption{left:18px;font-size:.72rem;max-width:55%}
+  .cluster-label{font-size:10px}
+}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
@@ -443,12 +530,235 @@ segmentBars();
 })();
 """
 
+    hero_js = r"""
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+(function initHero(){
+  var hero = document.getElementById('hero3d');
+  var wrap = document.getElementById('hero-canvas-wrap');
+  var mount = document.getElementById('hero-canvas');
+  var controlsBox = document.getElementById('hero-controls');
+  var pauseBtn = document.getElementById('hero-pause');
+  var resetBtn = document.getElementById('hero-reset');
+  var tooltip = document.getElementById('hero-tooltip');
+  if (!hero || !wrap || !mount) return;
+  // Reduced motion: never init WebGL — the server-rendered flat fallback stays.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var ARM_LABELS = ["No E-Mail", "Men's E-Mail", "Women's E-Mail"];
+  var ARM_HEX = [0x9C9588, 0x1F5AA8, 0xC25B56];
+  var BAND_X = [-3.4, 0, 3.4];
+
+  // Deterministic jitter (mulberry32, seed 42) so the layout is stable.
+  function rngFactory(seed){
+    var a = seed >>> 0;
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var rand = rngFactory(42);
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  } catch (e) { return; }  // WebGL unavailable: flat fallback stays visible
+  if (!renderer) return;
+
+  fetch('./points.json').then(function(r){
+    if (!r.ok) throw new Error('points.json ' + r.status);
+    return r.json();
+  }).then(start).catch(function(){ /* fetch failed: flat fallback stays */ });
+
+  function start(data){
+    var pts = data.points || [];
+    var n = pts.length;
+    if (!n) return;
+    var positions = new Float32Array(n * 3);
+    var colors = new Float32Array(n * 3);
+    var col = new THREE.Color();
+    var maxZ = 0;
+    for (var i = 0; i < n; i++){
+      var p = pts[i];
+      var arm = p[0] | 0, visit = p[1] | 0, spend = Math.max(0, Number(p[3]) || 0);
+      // Layout: x = arm band, y = visit layer, z = cbrt(spend) compressed scale.
+      var x = BAND_X[arm] + (rand() * 2 - 1) * 1.25;
+      var y = visit + (rand() * 2 - 1) * 0.18;
+      var z = Math.cbrt(spend) * 0.9 + (rand() * 2 - 1) * 0.05;
+      positions[i * 3] = x; positions[i * 3 + 1] = y; positions[i * 3 + 2] = z;
+      col.setHex(ARM_HEX[arm]);
+      colors[i * 3] = col.r; colors[i * 3 + 1] = col.g; colors[i * 3 + 2] = col.b;
+      if (z > maxZ) maxZ = z;
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geo.computeBoundingSphere();
+    var sphere = geo.boundingSphere;
+    var center = sphere.center.clone(); center.y = 0.35;
+
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0B1020);
+    scene.fog = new THREE.Fog(0x0B1020, sphere.radius * 2.2, sphere.radius * 4.5);
+    var mat = new THREE.PointsMaterial({
+      size: 0.085, vertexColors: true, sizeAttenuation: true, transparent: false
+    });
+    var cloud = new THREE.Points(geo, mat);
+    scene.add(cloud);
+    var grid = new THREE.GridHelper(Math.max(12, sphere.radius * 2.4), 24, 0x2A3A5C, 0x1A2742);
+    grid.position.set(center.x, -0.55, center.z);
+    grid.material.transparent = true; grid.material.opacity = 0.45;
+    scene.add(grid);
+
+    var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
+    var dir = new THREE.Vector3(0.8, 0.45, 1).normalize();
+    camera.position.copy(center).addScaledVector(dir, sphere.radius * 2.1 + 4);
+
+    var controls = new OrbitControls(camera, mount);
+    controls.target.copy(center);
+    controls.enableDamping = true; controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.autoRotate = true; controls.autoRotateSpeed = 0.9;
+    controls.minDistance = sphere.radius * 0.9;
+    controls.maxDistance = sphere.radius * 4.5;
+    controls.maxPolarAngle = Math.PI * 0.62;
+    controls.update();
+    controls.saveState();
+
+    var marker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.15, 12, 8),
+      new THREE.MeshBasicMaterial({ color: 0xFFFFFF })
+    );
+    marker.visible = false;
+    scene.add(marker);
+
+    var labelEls = wrap.querySelectorAll('.cluster-label');
+    var anchors = BAND_X.map(function(x){ return new THREE.Vector3(x, 1.5, maxZ * 0.4); });
+    var proj = new THREE.Vector3();
+
+    function projectLabels(w, h){
+      for (var i = 0; i < labelEls.length; i++){
+        proj.copy(anchors[i]).project(camera);
+        var el = labelEls[i];
+        if (proj.z > 1 || proj.z < -1){ el.style.display = 'none'; continue; }
+        el.style.display = '';
+        el.style.left = ((proj.x * 0.5 + 0.5) * w) + 'px';
+        el.style.top = ((-proj.y * 0.5 + 0.5) * h) + 'px';
+      }
+    }
+
+    var raycaster = new THREE.Raycaster();
+    raycaster.params.Points.threshold = 0.2;
+    var pointer = new THREE.Vector2();
+    var pointerClient = null, pointerDirty = false, dragging = false, hoverIdx = -1;
+
+    function onMove(ev){
+      if (ev.pointerType && ev.pointerType !== 'mouse' && ev.pointerType !== 'pen') return;
+      var rect = mount.getBoundingClientRect();
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      pointerClient = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+      pointerDirty = true;
+    }
+    mount.addEventListener('pointermove', onMove);
+    mount.addEventListener('pointerleave', function(){
+      pointerDirty = false; hoverIdx = -1; marker.visible = false; tooltip.style.display = 'none';
+    });
+    controls.addEventListener('start', function(){ dragging = true; tooltip.style.display = 'none'; });
+    controls.addEventListener('end', function(){ dragging = false; });
+
+    function doHover(){
+      if (!pointerDirty || dragging || !pointerClient) return;
+      pointerDirty = false;
+      raycaster.setFromCamera(pointer, camera);
+      var hits = raycaster.intersectObject(cloud);
+      if (!hits.length){
+        hoverIdx = -1; marker.visible = false; tooltip.style.display = 'none'; return;
+      }
+      var idx = hits[0].index;
+      if (idx === hoverIdx) return;
+      hoverIdx = idx;
+      var p = pts[idx];
+      marker.position.set(positions[idx * 3], positions[idx * 3 + 1], positions[idx * 3 + 2]);
+      marker.visible = true;
+      tooltip.textContent = ARM_LABELS[p[0] | 0] +
+        ' · visit: ' + (p[1] ? 'yes' : 'no') +
+        ' · conversion: ' + (p[2] ? 'yes' : 'no') +
+        ' · spend: €' + Number(p[3]).toFixed(2);
+      tooltip.style.display = 'block';
+      var tx = pointerClient.x + 14, ty = pointerClient.y + 14;
+      var w = mount.clientWidth;
+      if (tx + 240 > w) tx = Math.max(8, pointerClient.x - 250);
+      tooltip.style.left = tx + 'px';
+      tooltip.style.top = ty + 'px';
+    }
+
+    function fit(){
+      var w = mount.clientWidth, h = mount.clientHeight;
+      if (!w || !h) return;
+      var pr = Math.min(window.devicePixelRatio || 1, w < 520 ? 1.5 : 2);
+      renderer.setPixelRatio(pr);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(mount);
+    window.addEventListener('resize', fit);
+
+    pauseBtn.addEventListener('click', function(){
+      controls.autoRotate = !controls.autoRotate;
+      pauseBtn.setAttribute('aria-pressed', String(!controls.autoRotate));
+      pauseBtn.textContent = controls.autoRotate ? 'Pause rotation' : 'Resume rotation';
+    });
+    resetBtn.addEventListener('click', function(){ controls.reset(); });
+
+    mount.appendChild(renderer.domElement);
+    wrap.hidden = false;
+    controlsBox.hidden = false;
+    hero.classList.add('has-3d');
+    fit();
+
+    (function animate(){
+      requestAnimationFrame(animate);
+      controls.update();
+      doHover();
+      projectLabels(mount.clientWidth, mount.clientHeight);
+      renderer.render(scene, camera);
+    })();
+  }
+})();
+"""
+
     body = f"""
-<header class="hero">
-  <p class="kicker">PRE-REGISTERED EXPERIMENT · ANALYTICS REPORT</p>
-  <h1>Which e-mail campaign should the retailer send?</h1>
-  <p class="subtitle">64,000 customers were randomised 1:1:1 to Men's E-Mail, Women's E-Mail, or No E-Mail. Spend per customer was the pre-registered primary metric, visit rate the guardrail — and both the decision rule and segment analysis were fixed in <a href="{repo}/blob/main/DESIGN.md">DESIGN.md</a> before results were examined.</p>
-  <p class="meta"><a href="{repo}/blob/main/MEMO.md">MEMO.md</a> · <a href="{repo}/blob/main/DESIGN.md">DESIGN.md</a> · <a href="{repo}">Repository</a> · Hillstrom MineThatData experiment (2008)</p>
+<header class="hero3d" id="hero3d">
+  <div id="hero-canvas-wrap" hidden>
+    <div id="hero-canvas" role="img" aria-label="Interactive 3D point cloud of customers: each point is a customer coloured by e-mail arm, on a visit layer, with depth showing spend. Drag to rotate, scroll or pinch to zoom."></div>
+    <div class="cluster-label" aria-hidden="true">No E-Mail</div>
+    <div class="cluster-label" aria-hidden="true">Men's E-Mail</div>
+    <div class="cluster-label" aria-hidden="true">Women's E-Mail</div>
+    <div class="hero-tooltip" id="hero-tooltip" aria-hidden="true"></div>
+  </div>
+  <div class="hero-fallback" id="hero-fallback">
+    <figure style="margin:0">
+      <figcaption class="mono" style="color:#9AA7BC;font-size:.82rem;margin-bottom:8px">Spend per customer by arm</figcaption>
+      {hero_fallback_svg}
+    </figure>
+    <p class="chart-note">Flat view of the same data — the interactive 3D view appears here with JavaScript and WebGL enabled.</p>
+  </div>
+  <div class="hero-text">
+    <p class="kicker">PRE-REGISTERED EXPERIMENT · ANALYTICS REPORT</p>
+    <h1>Which e-mail campaign should the retailer send?</h1>
+    <p class="subtitle">64,000 customers were randomised 1:1:1 to Men's E-Mail, Women's E-Mail, or No E-Mail. Spend per customer was the pre-registered primary metric, visit rate the guardrail — and both the decision rule and segment analysis were fixed in <a href="{repo}/blob/main/DESIGN.md">DESIGN.md</a> before results were examined.</p>
+    <p class="meta"><a href="{repo}/blob/main/MEMO.md">MEMO.md</a> · <a href="{repo}/blob/main/DESIGN.md">DESIGN.md</a> · <a href="{repo}">Repository</a> · Hillstrom MineThatData experiment (2008)</p>
+  </div>
+  <p class="hero-caption">Each point = one customer · shown: 12,000 of 64,000 sampled for rendering · colour = arm · depth → € spend (∛ scale)</p>
+  <div class="hero-controls" id="hero-controls" hidden>
+    <button type="button" id="hero-pause" aria-pressed="false">Pause rotation</button>
+    <button type="button" id="hero-reset">Reset view</button>
+  </div>
 </header>
 
 <section class="decision" aria-label="Decision">
@@ -543,6 +853,7 @@ segmentBars();
 <footer>
   <p>Generated from reports/*.csv by scripts/make_memo.py — no numbers typed by hand ·
   source <code>data/raw/hillstrom.csv</code> · MD5 <code>{md5}</code> · SHA-256 <code>{sha}</code></p>
+  <p>3D hero (presentation only): Three.js r160 vendored locally in <code>site/vendor/</code> (MIT licence, see <code>site/vendor/LICENSE.three.txt</code>); points sampled deterministically (seed 42) into <code>site/points.json</code>.</p>
   <p><a href="{repo}">github.com/piyyushkumar27/email-experiment-audit</a> ·
   Short-form decision record: <a href="{repo}/blob/main/MEMO.md">MEMO.md</a> ·
   Methods and pre-registered decision rule: <a href="{repo}/blob/main/DESIGN.md">DESIGN.md</a></p>
@@ -553,9 +864,13 @@ segmentBars();
         "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         "<title>Which e-mail campaign should the retailer send?</title>\n"
-        f"<style>{css}</style>\n</head>\n<body>\n<main>{body}</main>{footer}\n"
+        f"<style>{css}</style>\n"
+        '<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js",'
+        '"three/addons/":"./vendor/"}}</script>\n'
+        f"</head>\n<body>\n<main>{body}</main>{footer}\n"
         f'<script type="application/json" id="chart-data">{chart_json}</script>\n'
-        f"<script>{js}</script>\n</body>\n</html>\n"
+        f"<script>{js}</script>\n"
+        f'<script type="module">{hero_js}</script>\n</body>\n</html>\n'
     )
 
 
