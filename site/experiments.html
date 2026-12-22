@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment audit toolkit — index</title>
+<style>
+:root{
+  --paper:#FAF7F2; --card:#FFFFFF; --ink:#1C1A16; --muted:#6F695D; --hairline:#E6DFD2;
+  --accent:#0E5A5A;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+main{max-width:860px;margin:0 auto;padding:40px 24px 64px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,6vw,3.3rem);line-height:1.08;margin:0 0 16px}
+.subtitle{font-size:1.08rem;color:#3d382e;max-width:46rem;margin:0 0 16px}
+.meta{font-size:.92rem;color:var(--muted);margin:0 0 40px}
+.meta a{color:var(--accent)}
+.decision{background:var(--card);border:1px solid var(--hairline);border-left:4px solid var(--accent);
+  border-radius:4px;padding:24px;display:flex;gap:32px;flex-wrap:wrap;align-items:center;margin:0 0 40px}
+.decision .main{flex:1 1 320px;min-width:0}
+.micro{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted);margin:0 0 8px}
+.decision h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 12px}
+.decision p{margin:0;color:#3d382e}
+.figure{text-align:right}
+.figure .value{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(2.2rem,7vw,3.4rem);line-height:1;color:var(--accent)}
+.figure .lab{font-size:.85rem;color:var(--muted);margin-top:8px}
+h2.sec{font-family:var(--serif);font-weight:600;font-size:1.5rem;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--hairline)}
+.sec-label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent);margin:0 0 4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px;text-decoration:none;color:inherit}
+.card.muted{color:var(--muted)}
+.card h3{font-size:1rem;margin:0 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.card .big{font-size:1.9rem;line-height:1.1;margin:0 0 12px}
+.card dl{margin:0}
+.card dl>div{display:flex;justify-content:space-between;border-top:1px solid var(--hairline);padding:6px 0;font-size:.92rem}
+.card dt{color:var(--muted)} .card dd{margin:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;flex:none}
+.pill{background:var(--accent);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:2px 8px;border-radius:999px;margin-left:8px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card);border:1px solid var(--hairline)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--hairline);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.caption{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+figure.chart{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px;margin:24px 0 0}
+figure.chart figcaption{font-family:var(--serif);font-weight:600;font-size:1.05rem;margin-bottom:8px}
+figure.chart svg{width:100%;height:auto;display:block}
+figure.chart svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+figure.chart svg text.lab{font-family:var(--sans);font-size:13px}
+.chart-note{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:0 0 24px}
+.stat{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px}
+.stat-num{font-size:1.8rem;line-height:1.1}
+.stat-lab{color:var(--muted);font-size:.85rem;margin-top:4px}
+ul.limits{list-style:none;padding:0;margin:0}
+ul.limits li{padding:8px 0 8px 20px;position:relative;border-bottom:1px solid var(--hairline)}
+ul.limits li::before{content:"–";position:absolute;left:0;color:var(--muted)}
+footer{max-width:860px;margin:0 auto;padding:16px 24px 40px;color:var(--muted);font-size:.87rem;border-top:1px solid var(--hairline)}
+footer a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.9em}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media (max-width:480px){
+  main{padding:24px 16px 40px}
+  .decision{padding:16px}
+  .figure{text-align:left}
+  .card,.stat,figure.chart{padding:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <p class="kicker">EXPERIMENT AUDIT TOOLKIT · INDEX</p>
+  <h1>Pre-registered experiment audits</h1>
+  <p class="subtitle">Each report below was generated by the same pipeline: a DESIGN.md fixed before analysis, checksum-verified data, pre-registered decision rules, and memos whose every number comes from that experiment's reports/*.csv.</p>
+  <p class="meta"><a href="https://github.com/piyyushkumar27/email-experiment-audit">Repository</a> · <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/README.md">README</a></p>
+</header>
+<section>
+  <div class="cards"><article class="card"><h3>does moving the first gate from level 30 to level 40 improve retention?</h3><div class="big" style="font-size:1.3rem;font-family:var(--serif)">Do not ship any arm</div><dl><div><dt>Dataset</dt><dd>Cookie Cats mobile-game A/B test (Tactile Entertainment; DataCamp/Kaggle release)</dd></div><div><dt>Arms</dt><dd>control, treatment</dd></div><div><dt>n</dt><dd class="mono">90,189</dd></div><div><dt>Primary result</dt><dd class="mono">treatment: diff=-0.0082 [-0.0133, -0.0031]</dd></div></dl><p style="margin:16px 0 0"><a href="experiments/cookie-cats/">View report →</a></p></article><article class="card"><h3>which voter-mobilisation mailer should be sent?</h3><div class="big" style="font-size:1.3rem;font-family:var(--serif)">Ship Neighbors mailer</div><dl><div><dt>Dataset</dt><dd>Gerber, Green &amp; Larimer (2008) social-pressure voter-mobilisation field experiment (Michigan 2006 primary)</dd></div><div><dt>Arms</dt><dd>control, neighbors, self, hawthorne, civicduty</dd></div><div><dt>n</dt><dd class="mono">344,084</dd></div><div><dt>Primary result</dt><dd class="mono">neighbors: diff=+0.0813 [+0.0760, +0.0866]</dd></div></dl><p style="margin:16px 0 0"><a href="experiments/gerber-social-pressure/">View report →</a></p></article><article class="card"><h3>which e-mail campaign should the retailer send?</h3><div class="big" style="font-size:1.3rem;font-family:var(--serif)">Ship Men&#x27;s E-Mail</div><dl><div><dt>Dataset</dt><dd>Hillstrom MineThatData E-Mail Analytics and Data Mining Challenge (2008)</dd></div><div><dt>Arms</dt><dd>control, mens, womens</dd></div><div><dt>n</dt><dd class="mono">64,000</dd></div><div><dt>Primary result</dt><dd class="mono">mens: diff=+0.7698 [+0.4851, +1.0545]</dd></div></dl><p style="margin:16px 0 0"><a href="experiments/hillstrom/">View report →</a></p></article></div>
+</section>
+</main>
+<footer>
+  <p>Generated by experiment_audit.build_index_page — no numbers typed by hand ·
+  <a href="https://github.com/piyyushkumar27/email-experiment-audit">github.com/piyyushkumar27/email-experiment-audit</a></p>
+</footer>
+
+</body>
+</html>

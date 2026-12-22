@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which voter-mobilisation mailer should be sent?</title>
+<style>
+:root{
+  --paper:#FAF7F2; --card:#FFFFFF; --ink:#1C1A16; --muted:#6F695D; --hairline:#E6DFD2;
+  --accent:#0E5A5A;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+main{max-width:860px;margin:0 auto;padding:40px 24px 64px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,6vw,3.3rem);line-height:1.08;margin:0 0 16px}
+.subtitle{font-size:1.08rem;color:#3d382e;max-width:46rem;margin:0 0 16px}
+.meta{font-size:.92rem;color:var(--muted);margin:0 0 40px}
+.meta a{color:var(--accent)}
+.decision{background:var(--card);border:1px solid var(--hairline);border-left:4px solid var(--accent);
+  border-radius:4px;padding:24px;display:flex;gap:32px;flex-wrap:wrap;align-items:center;margin:0 0 40px}
+.decision .main{flex:1 1 320px;min-width:0}
+.micro{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted);margin:0 0 8px}
+.decision h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 12px}
+.decision p{margin:0;color:#3d382e}
+.figure{text-align:right}
+.figure .value{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(2.2rem,7vw,3.4rem);line-height:1;color:var(--accent)}
+.figure .lab{font-size:.85rem;color:var(--muted);margin-top:8px}
+h2.sec{font-family:var(--serif);font-weight:600;font-size:1.5rem;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--hairline)}
+.sec-label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent);margin:0 0 4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px;text-decoration:none;color:inherit}
+.card.muted{color:var(--muted)}
+.card h3{font-size:1rem;margin:0 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.card .big{font-size:1.9rem;line-height:1.1;margin:0 0 12px}
+.card dl{margin:0}
+.card dl>div{display:flex;justify-content:space-between;border-top:1px solid var(--hairline);padding:6px 0;font-size:.92rem}
+.card dt{color:var(--muted)} .card dd{margin:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;flex:none}
+.pill{background:var(--accent);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:2px 8px;border-radius:999px;margin-left:8px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card);border:1px solid var(--hairline)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--hairline);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.caption{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+figure.chart{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px;margin:24px 0 0}
+figure.chart figcaption{font-family:var(--serif);font-weight:600;font-size:1.05rem;margin-bottom:8px}
+figure.chart svg{width:100%;height:auto;display:block}
+figure.chart svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+figure.chart svg text.lab{font-family:var(--sans);font-size:13px}
+.chart-note{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:0 0 24px}
+.stat{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px}
+.stat-num{font-size:1.8rem;line-height:1.1}
+.stat-lab{color:var(--muted);font-size:.85rem;margin-top:4px}
+ul.limits{list-style:none;padding:0;margin:0}
+ul.limits li{padding:8px 0 8px 20px;position:relative;border-bottom:1px solid var(--hairline)}
+ul.limits li::before{content:"–";position:absolute;left:0;color:var(--muted)}
+footer{max-width:860px;margin:0 auto;padding:16px 24px 40px;color:var(--muted);font-size:.87rem;border-top:1px solid var(--hairline)}
+footer a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.9em}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media (max-width:480px){
+  main{padding:24px 16px 40px}
+  .decision{padding:16px}
+  .figure{text-align:left}
+  .card,.stat,figure.chart{padding:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <p class="kicker">PRE-REGISTERED EXPERIMENT · ANALYTICS REPORT</p>
+  <h1>Which voter-mobilisation mailer should be sent?</h1>
+  <p class="subtitle">344,084 voters were randomised into Control (no mail), Neighbors mailer, Self mailer, Hawthorne mailer, Civic-duty mailer. Turnout was the pre-registered primary metric, and both the decision rule and segment analysis were fixed in <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/DESIGN.md">DESIGN.md</a> before results were examined.</p>
+  <p class="meta"><a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/MEMO.md">MEMO.md</a> · <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/DESIGN.md">DESIGN.md</a> · <a href="https://github.com/piyyushkumar27/email-experiment-audit">Repository</a> · Gerber, Green &amp; Larimer (2008) social-pressure voter-mobilisation field experiment (Michigan 2006 primary)</p>
+</header>
+
+<section class="decision" aria-label="Decision">
+  <div class="main">
+    <p class="micro">DECISION</p>
+    <h2>Ship Neighbors mailer</h2>
+    <p>The 95% CI on turnout vs control is [+7.60 pp, +8.66 pp] (point estimate +8.13 pp), excluding zero.</p>
+    <p class="caption">Expected impact: about 813 additional turnout outcomes per 10,000 voters.</p>
+  </div>
+  <div class="figure">
+    <div class="value mono">813</div>
+    <div class="lab">expected per 10,000 voters</div>
+  </div>
+</section>
+
+<section aria-label="Outcome by arm">
+  <h2 class="sec" style="border:0;margin-top:0">Outcome by arm</h2>
+  <div class="cards"><article class="card muted"><h3><span class="dot" style="background:#9C9588" aria-hidden="true"></span>Control (no mail)</h3><div class="big mono">29.66%</div><dl><div><dt>Voters</dt><dd class="mono">191,243</dd></div><div><dt>turnout</dt><dd class="mono">29.66%</dd></div></dl></article><article class="card"><h3><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Neighbors mailer<span class="pill">RECOMMENDED</span></h3><div class="big mono">37.79%</div><dl><div><dt>Voters</dt><dd class="mono">38,201</dd></div><div><dt>turnout</dt><dd class="mono">37.79%</dd></div></dl></article><article class="card"><h3><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Self mailer</h3><div class="big mono">34.52%</div><dl><div><dt>Voters</dt><dd class="mono">38,218</dd></div><div><dt>turnout</dt><dd class="mono">34.52%</dd></div></dl></article><article class="card"><h3><span class="dot" style="background:#0E5A5A" aria-hidden="true"></span>Hawthorne mailer</h3><div class="big mono">32.24%</div><dl><div><dt>Voters</dt><dd class="mono">38,204</dd></div><div><dt>turnout</dt><dd class="mono">32.24%</dd></div></dl></article><article class="card"><h3><span class="dot" style="background:#B07D2B" aria-hidden="true"></span>Civic-duty mailer</h3><div class="big mono">31.45%</div><dl><div><dt>Voters</dt><dd class="mono">38,218</dd></div><div><dt>turnout</dt><dd class="mono">31.45%</dd></div></dl></article></div>
+  <figure class="chart">
+    <figcaption>Outcome by arm — turnout</figcaption>
+    <div id="chart-arm-bars"></div>
+    <noscript><p class="chart-note">Enable JavaScript to view the chart — the values are in the cards above.</p></noscript>
+  </figure>
+</section>
+
+<section aria-label="Primary results">
+  <p class="sec-label">01</p>
+  <h2 class="sec">Primary results</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Arm</th><th>Metric</th><th class="num">Difference</th><th class="num">95% CI</th><th class="num">p</th></tr></thead>
+    <tbody><tr><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Neighbors mailer</td><td>turnout_rate</td><td class="num mono">+8.13 pp</td><td class="num mono">[+7.60 pp, +8.66 pp]</td><td class="num mono">p<0.0001</td></tr><tr><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Self mailer</td><td>turnout_rate</td><td class="num mono">+4.85 pp</td><td class="num mono">[+4.33 pp, +5.37 pp]</td><td class="num mono">p<0.0001</td></tr><tr><td><span class="dot" style="background:#0E5A5A" aria-hidden="true"></span>Hawthorne mailer</td><td>turnout_rate</td><td class="num mono">+2.57 pp</td><td class="num mono">[+2.06 pp, +3.09 pp]</td><td class="num mono">p<0.0001</td></tr><tr><td><span class="dot" style="background:#B07D2B" aria-hidden="true"></span>Civic-duty mailer</td><td>turnout_rate</td><td class="num mono">+1.79 pp</td><td class="num mono">[+1.28 pp, +2.30 pp]</td><td class="num mono">p<0.0001</td></tr></tbody>
+  </table></div>
+  <p class="caption">Intervals are two-sided 95% CIs (Welch t for mean metrics; Newcombe hybrid-score CI with pooled z-test for proportions).</p>
+  <figure class="chart"><figcaption>turnout — difference vs control (95% CI)</figcaption><div id="chart-primary-forest"></div><noscript><p class="chart-note">Enable JavaScript to view the chart — the values are in the table above.</p></noscript></figure>
+</section>
+
+<section aria-label="Segment results">
+  <p class="sec-label">02</p>
+  <h2 class="sec">Segment results</h2>
+  <p>20 segment comparisons survive Holm correction at 0.05. Largest effects (exploratory — see DESIGN.md):</p>
+  <div class="table-wrap"><table><thead><tr><th>Segment</th><th>Arm</th><th>Metric</th><th class="num">Difference</th><th class="num">95% CI</th><th class="num">Holm p</th></tr></thead><tbody><tr><td>age_2006_band · 65+</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Neighbors mailer</td><td>turnout_rate</td><td class="num mono">+8.73 pp</td><td class="num mono">[+7.24 pp, +10.22 pp]</td><td class="num mono">2.85e-30</td></tr><tr><td>age_2006_band · 45-64</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Neighbors mailer</td><td>turnout_rate</td><td class="num mono">+8.62 pp</td><td class="num mono">[+7.86 pp, +9.38 pp]</td><td class="num mono">7.18e-115</td></tr><tr><td>sex · 0</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Neighbors mailer</td><td>turnout_rate</td><td class="num mono">+8.17 pp</td><td class="num mono">[+7.43 pp, +8.93 pp]</td><td class="num mono">9.28e-108</td></tr><tr><td>sex · 1</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Neighbors mailer</td><td>turnout_rate</td><td class="num mono">+8.09 pp</td><td class="num mono">[+7.35 pp, +8.84 pp]</td><td class="num mono">8.24e-108</td></tr><tr><td>age_2006_band · 18-44</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Neighbors mailer</td><td>turnout_rate</td><td class="num mono">+7.29 pp</td><td class="num mono">[+6.48 pp, +8.12 pp]</td><td class="num mono">2.9e-74</td></tr><tr><td>age_2006_band · 65+</td><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Self mailer</td><td>turnout_rate</td><td class="num mono">+6.22 pp</td><td class="num mono">[+4.72 pp, +7.72 pp]</td><td class="num mono">1.86e-15</td></tr><tr><td>age_2006_band · 45-64</td><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Self mailer</td><td>turnout_rate</td><td class="num mono">+5.14 pp</td><td class="num mono">[+4.39 pp, +5.89 pp]</td><td class="num mono">5.63e-42</td></tr><tr><td>sex · 1</td><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Self mailer</td><td>turnout_rate</td><td class="num mono">+5.13 pp</td><td class="num mono">[+4.40 pp, +5.86 pp]</td><td class="num mono">3.89e-44</td></tr><tr><td>sex · 0</td><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Self mailer</td><td>turnout_rate</td><td class="num mono">+4.58 pp</td><td class="num mono">[+3.84 pp, +5.31 pp]</td><td class="num mono">1.23e-34</td></tr><tr><td>age_2006_band · 18-44</td><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Self mailer</td><td>turnout_rate</td><td class="num mono">+4.02 pp</td><td class="num mono">[+3.23 pp, +4.83 pp]</td><td class="num mono">2.15e-23</td></tr></tbody></table></div>
+  <figure class="chart">
+    <figcaption>Top Holm-significant segment effects — turnout (95% CI)</figcaption>
+    <div id="chart-segments"></div>
+    <noscript><p class="chart-note">Enable JavaScript to view the chart — the values are in the table above.</p></noscript>
+  </figure>
+</section>
+
+<section aria-label="Detectable effects">
+  <p class="sec-label">03</p>
+  <h2 class="sec">Detectable effects</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Arm</th><th>Metric</th><th class="num">MDE (α=0.05, power=0.80)</th><th class="num">Control n</th><th class="num">Arm n</th></tr></thead>
+    <tbody><tr><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Neighbors mailer</td><td>turnout_rate</td><td class="num mono">+0.75 pp</td><td class="num mono">191,243</td><td class="num mono">38,201</td></tr><tr><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Self mailer</td><td>turnout_rate</td><td class="num mono">+0.74 pp</td><td class="num mono">191,243</td><td class="num mono">38,218</td></tr><tr><td><span class="dot" style="background:#0E5A5A" aria-hidden="true"></span>Hawthorne mailer</td><td>turnout_rate</td><td class="num mono">+0.73 pp</td><td class="num mono">191,243</td><td class="num mono">38,204</td></tr><tr><td><span class="dot" style="background:#B07D2B" aria-hidden="true"></span>Civic-duty mailer</td><td>turnout_rate</td><td class="num mono">+0.73 pp</td><td class="num mono">191,243</td><td class="num mono">38,218</td></tr></tbody>
+  </table></div>
+  <p class="caption">An effect half the MDE would need roughly 4× the sample size.</p>
+</section>
+
+<section aria-label="Data quality">
+  <p class="sec-label">04</p>
+  <h2 class="sec">Data quality</h2>
+  <div class="stats"><div class="stat"><div class="stat-num mono">344,084</div><div class="stat-lab">rows</div></div><div class="stat"><div class="stat-num mono">0</div><div class="stat-lab">missing values</div></div><div class="stat"><div class="stat-num mono">342,517</div><div class="stat-lab">duplicate rows</div></div><div class="stat"><div class="stat-num mono">20</div><div class="stat-lab">segment comparisons</div></div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Check</th><th class="num">Value</th></tr></thead>
+    <tbody><tr><td>rows</td><td class="num mono">3.441e+05</td></tr><tr><td>columns</td><td class="num mono">8</td></tr><tr><td>missing_values_total</td><td class="num mono">0</td></tr><tr><td>duplicate_rows</td><td class="num mono">3.425e+05</td></tr><tr><td>n_control</td><td class="num mono">1.912e+05</td></tr><tr><td>n_neighbors</td><td class="num mono">3.82e+04</td></tr><tr><td>n_self</td><td class="num mono">3.822e+04</td></tr><tr><td>n_hawthorne</td><td class="num mono">3.82e+04</td></tr><tr><td>n_civicduty</td><td class="num mono">3.822e+04</td></tr><tr><td>segment_comparisons</td><td class="num mono">20</td></tr></tbody>
+  </table></div>
+  <p class="caption">No records dropped. Exact-duplicate rows are retained and counted — dropping rows from a randomised experiment would break randomisation.</p>
+</section>
+
+<section aria-label="What this cannot tell you">
+  <p class="sec-label">05</p>
+  <h2 class="sec">What this cannot tell you</h2>
+  <ul class="limits"><li>Historical single-election study (Michigan 2006 primary); generalisation to other elections and eras is untested.</li><li>Turnout only: no cost-per-vote data, so cost-effectiveness cannot be assessed here.</li><li>The source file codes sex as 0/1 without a codebook; segment labels therefore report the raw codes.</li></ul>
+</section>
+</main>
+<footer>
+  <p>Generated from reports/*.csv by experiment_audit — no numbers typed by hand ·
+  source Public replication CSV mirrored at github.com/TarekDib03/Analytics (see data/manifest.json) · MD5 <code>56161c22ffa80cfc8637334891d6d402</code> · SHA-256 <code>b04b5bb7519d4ad3b00c69c5b2d32e9f04fddee36d8f9e5d2b2f7a6054311b1c</code></p>
+  <p><a href="https://github.com/piyyushkumar27/email-experiment-audit">github.com/piyyushkumar27/email-experiment-audit</a> ·
+  Short-form decision record: <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/MEMO.md">MEMO.md</a> ·
+  Methods and pre-registered decision rule: <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/DESIGN.md">DESIGN.md</a></p>
+</footer>
+
+<script type="application/json" id="chart-data">{"arm_bars": {"id": "chart-arm-bars", "title": "Outcome by arm \u2014 turnout", "format": "pp", "rows": [{"arm": "control", "label": "Control (no mail)", "color": "#9C9588", "value": 0.2966383083302395}, {"arm": "neighbors", "label": "Neighbors mailer", "color": "#1F5AA8", "value": 0.3779482212507526}, {"arm": "self", "label": "Self mailer", "color": "#C25B56", "value": 0.3451514992935266}, {"arm": "hawthorne", "label": "Hawthorne mailer", "color": "#0E5A5A", "value": 0.3223746204585907}, {"arm": "civicduty", "label": "Civic-duty mailer", "color": "#B07D2B", "value": 0.31453765241509235}]}, "forests": [{"id": "chart-primary-forest", "title": "turnout \u2014 difference vs control (95% CI)", "format": "pp", "rows": [{"arm": "neighbors", "label": "Neighbors mailer", "color": "#1F5AA8", "diff": 0.0813099129205131, "ci_low": 0.07604417100055491, "ci_high": 0.08659510552042421}, {"arm": "self", "label": "Self mailer", "color": "#C25B56", "diff": 0.0485131909632871, "ci_low": 0.043338640746922084, "ci_high": 0.0537131162913685}, {"arm": "hawthorne", "label": "Hawthorne mailer", "color": "#0E5A5A", "diff": 0.025736312128351202, "ci_low": 0.020636896559963924, "ci_high": 0.030865188174040093}, {"arm": "civicduty", "label": "Civic-duty mailer", "color": "#B07D2B", "diff": 0.01789934408485283, "ci_low": 0.01282944095591967, "ci_high": 0.023000083661721932}]}], "segments": {"id": "chart-segments", "title": "Top Holm-significant segment effects \u2014 turnout (95% CI)", "format": "pp", "rows": [{"label": "age_2006_band \u00b7 65+", "arm": "neighbors", "color": "#1F5AA8", "diff": 0.0872783752745554, "ci_low": 0.07236259377676812, "ci_high": 0.10223330271803738}, {"label": "age_2006_band \u00b7 45-64", "arm": "neighbors", "color": "#1F5AA8", "diff": 0.08617745179810771, "ci_low": 0.07858363764541466, "ci_high": 0.09380009629912613}, {"label": "sex \u00b7 0", "arm": "neighbors", "color": "#1F5AA8", "diff": 0.0817481771088655, "ci_low": 0.0742792512904216, "ci_high": 0.08925374895019746}, {"label": "sex \u00b7 1", "arm": "neighbors", "color": "#1F5AA8", "diff": 0.08089950526296663, "ci_low": 0.07348816783961545, "ci_high": 0.08835198894370794}, {"label": "age_2006_band \u00b7 18-44", "arm": "neighbors", "color": "#1F5AA8", "diff": 0.07294396320411173, "ci_low": 0.06477664544111778, "ci_high": 0.08119610678309232}, {"label": "age_2006_band \u00b7 65+", "arm": "self", "color": "#C25B56", "diff": 0.062155483023610514, "ci_low": 0.04718820701554204, "ci_high": 0.0771986463906465}, {"label": "age_2006_band \u00b7 45-64", "arm": "self", "color": "#C25B56", "diff": 0.051400781602460976, "ci_low": 0.043941941328841584, "ci_high": 0.05890084463883809}, {"label": "sex \u00b7 1", "arm": "self", "color": "#C25B56", "diff": 0.051292505464354765, "ci_low": 0.04400068540941775, "ci_high": 0.058636211627306534}]}}</script>
+<script>
+(function(){
+"use strict";
+var data = JSON.parse(document.getElementById("chart-data").textContent);
+function money(v){ return "€" + Number(v).toFixed(2); }
+function pp(v){ return (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + " pp"; }
+function pct(v){ return (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + "%"; }
+function num(v){ return (v >= 0 ? "+" : "") + Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function plain(v){ return Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtFor(format, signed){
+  if (format === "money") return function(v){ return signed ? (v>=0?"+":"") + money(v).replace("€","€") : money(v); };
+  if (format === "pp") return pp;
+  if (format === "pct") return signed ? pct : function(v){ return (v*100).toFixed(2) + "%"; };
+  return signed ? num : plain;
+}
+function svg(tag, attrs, text){
+  var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (var k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+function forest(chart){
+  var box = document.getElementById(chart.id); if (!box) return;
+  var rows = chart.rows; if (!rows.length) return;
+  var f = fmtFor(chart.format, true);
+  var vals = [0];
+  rows.forEach(function(r){ vals.push(r.ci_low, r.ci_high); });
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  var pad = (hi - lo) * 0.15 || 0.01; lo -= pad; hi += pad;
+  var W = 720, x0 = 150, x1 = 500, H = 64 + rows.length * 52;
+  function X(v){ return x0 + (v - lo) / (hi - lo) * (x1 - x0); }
+  var s = svg("svg", {viewBox:"0 0 " + W + " " + H, role:"img", "aria-label": chart.title});
+  s.appendChild(svg("line", {x1:X(0), y1:18, x2:X(0), y2:H-34, stroke:"#6F695D", "stroke-width":1.5}));
+  var y = 44;
+  rows.forEach(function(r){
+    s.appendChild(svg("text", {x:8, y:y+4, "class":"lab"}, r.label));
+    s.appendChild(svg("line", {x1:X(r.ci_low), y1:y, x2:X(r.ci_high), y2:y, stroke:r.color, "stroke-width":3}));
+    s.appendChild(svg("line", {x1:X(r.ci_low), y1:y-6, x2:X(r.ci_low), y2:y+6, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("line", {x1:X(r.ci_high), y1:y-6, x2:X(r.ci_high), y2:y+6, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("circle", {cx:X(r.diff), cy:y, r:5, fill:r.color}));
+    s.appendChild(svg("text", {x:X(r.ci_high)+10, y:y+4}, f(r.diff) + " [" + f(r.ci_low) + ", " + f(r.ci_high) + "]"));
+    y += 52;
+  });
+  s.appendChild(svg("text", {x:X(0), y:H-12, "text-anchor":"middle", "class":"lab"}, "no effect (0)"));
+  box.appendChild(s);
+}
+function armBars(chart){
+  var box = document.getElementById(chart.id); if (!box) return;
+  var rows = chart.rows, W = 720, x0 = 170, x1 = 520, H = 34 + rows.length * 44;
+  var f = fmtFor(chart.format, false);
+  var max = Math.max.apply(null, rows.map(function(r){ return r.value; })) || 1;
+  function X(v){ return x0 + v / max * (x1 - x0); }
+  var s = svg("svg", {viewBox:"0 0 " + W + " " + H, role:"img", "aria-label": chart.title});
+  var y = 24;
+  rows.forEach(function(r){
+    s.appendChild(svg("text", {x:8, y:y+16, "class":"lab"}, r.label));
+    s.appendChild(svg("rect", {x:x0, y:y, width:Math.max(2, X(r.value)-x0), height:22, fill:r.color}));
+    s.appendChild(svg("text", {x:X(r.value)+10, y:y+16}, f(r.value)));
+    y += 44;
+  });
+  box.appendChild(s);
+}
+function segmentBars(chart){
+  var box = document.getElementById(chart.id); if (!box) return;
+  var rows = chart.rows; if (!rows.length) return;
+  var f = fmtFor(chart.format, true);
+  var vals = [0];
+  rows.forEach(function(r){ vals.push(r.ci_low, r.ci_high, r.diff); });
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  var pad = (hi - lo) * 0.12 || 0.01; lo -= pad; hi += pad;
+  var W = 720, x0 = 230, x1 = 560, H = 64 + rows.length * 36;
+  function X(v){ return x0 + (v - lo) / (hi - lo) * (x1 - x0); }
+  var s = svg("svg", {viewBox:"0 0 " + W + " " + H, role:"img", "aria-label": chart.title});
+  s.appendChild(svg("line", {x1:X(0), y1:16, x2:X(0), y2:H-28, stroke:"#6F695D", "stroke-width":1.5}));
+  var y = 40;
+  rows.forEach(function(r){
+    s.appendChild(svg("text", {x:x0-10, y:y+4, "class":"lab", "text-anchor":"end"}, r.label));
+    var bx = Math.min(X(0), X(r.diff)), bw = Math.abs(X(r.diff) - X(0));
+    s.appendChild(svg("rect", {x:bx, y:y-9, width:Math.max(2, bw), height:18, fill:r.color}));
+    s.appendChild(svg("line", {x1:X(r.ci_low), y1:y, x2:X(r.ci_high), y2:y, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("line", {x1:X(r.ci_low), y1:y-5, x2:X(r.ci_low), y2:y+5, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("line", {x1:X(r.ci_high), y1:y-5, x2:X(r.ci_high), y2:y+5, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("text", {x:X(r.ci_high)+8, y:y+4}, f(r.diff)));
+    y += 36;
+  });
+  box.appendChild(s);
+}
+(data.forests || []).forEach(forest);
+if (data.arm_bars) armBars(data.arm_bars);
+if (data.segments) segmentBars(data.segments);
+})();
+</script>
+</body>
+</html>

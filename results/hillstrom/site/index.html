@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which e-mail campaign should the retailer send?</title>
+<style>
+:root{
+  --paper:#FAF7F2; --card:#FFFFFF; --ink:#1C1A16; --muted:#6F695D; --hairline:#E6DFD2;
+  --accent:#0E5A5A;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+main{max-width:860px;margin:0 auto;padding:40px 24px 64px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,6vw,3.3rem);line-height:1.08;margin:0 0 16px}
+.subtitle{font-size:1.08rem;color:#3d382e;max-width:46rem;margin:0 0 16px}
+.meta{font-size:.92rem;color:var(--muted);margin:0 0 40px}
+.meta a{color:var(--accent)}
+.decision{background:var(--card);border:1px solid var(--hairline);border-left:4px solid var(--accent);
+  border-radius:4px;padding:24px;display:flex;gap:32px;flex-wrap:wrap;align-items:center;margin:0 0 40px}
+.decision .main{flex:1 1 320px;min-width:0}
+.micro{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted);margin:0 0 8px}
+.decision h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 12px}
+.decision p{margin:0;color:#3d382e}
+.figure{text-align:right}
+.figure .value{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(2.2rem,7vw,3.4rem);line-height:1;color:var(--accent)}
+.figure .lab{font-size:.85rem;color:var(--muted);margin-top:8px}
+h2.sec{font-family:var(--serif);font-weight:600;font-size:1.5rem;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--hairline)}
+.sec-label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent);margin:0 0 4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px;text-decoration:none;color:inherit}
+.card.muted{color:var(--muted)}
+.card h3{font-size:1rem;margin:0 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.card .big{font-size:1.9rem;line-height:1.1;margin:0 0 12px}
+.card dl{margin:0}
+.card dl>div{display:flex;justify-content:space-between;border-top:1px solid var(--hairline);padding:6px 0;font-size:.92rem}
+.card dt{color:var(--muted)} .card dd{margin:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;flex:none}
+.pill{background:var(--accent);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:2px 8px;border-radius:999px;margin-left:8px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card);border:1px solid var(--hairline)}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--hairline);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.caption{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+figure.chart{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px;margin:24px 0 0}
+figure.chart figcaption{font-family:var(--serif);font-weight:600;font-size:1.05rem;margin-bottom:8px}
+figure.chart svg{width:100%;height:auto;display:block}
+figure.chart svg text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+figure.chart svg text.lab{font-family:var(--sans);font-size:13px}
+.chart-note{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:0 0 24px}
+.stat{background:var(--card);border:1px solid var(--hairline);border-radius:4px;padding:16px 24px}
+.stat-num{font-size:1.8rem;line-height:1.1}
+.stat-lab{color:var(--muted);font-size:.85rem;margin-top:4px}
+ul.limits{list-style:none;padding:0;margin:0}
+ul.limits li{padding:8px 0 8px 20px;position:relative;border-bottom:1px solid var(--hairline)}
+ul.limits li::before{content:"–";position:absolute;left:0;color:var(--muted)}
+footer{max-width:860px;margin:0 auto;padding:16px 24px 40px;color:var(--muted);font-size:.87rem;border-top:1px solid var(--hairline)}
+footer a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.9em}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media (max-width:480px){
+  main{padding:24px 16px 40px}
+  .decision{padding:16px}
+  .figure{text-align:left}
+  .card,.stat,figure.chart{padding:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <p class="kicker">PRE-REGISTERED EXPERIMENT · ANALYTICS REPORT</p>
+  <h1>Which e-mail campaign should the retailer send?</h1>
+  <p class="subtitle">64,000 customers were randomised into No E-Mail, Men's E-Mail, Women's E-Mail. Spend per customer was the pre-registered primary metric, visit rate the guardrail, and both the decision rule and segment analysis were fixed in <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/DESIGN.md">DESIGN.md</a> before results were examined.</p>
+  <p class="meta"><a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/MEMO.md">MEMO.md</a> · <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/DESIGN.md">DESIGN.md</a> · <a href="https://github.com/piyyushkumar27/email-experiment-audit">Repository</a> · Hillstrom MineThatData E-Mail Analytics and Data Mining Challenge (2008)</p>
+</header>
+
+<section class="decision" aria-label="Decision">
+  <div class="main">
+    <p class="micro">DECISION</p>
+    <h2>Ship Men&#x27;s E-Mail</h2>
+    <p>The 95% CI on spend-per-customer vs control is [€0.49, €1.05] (point estimate €0.77), excluding zero, and the visit-rate guardrail does not decline significantly.</p>
+    <p class="caption">Expected impact: about €7,698.27 per 10,000 customers.</p>
+  </div>
+  <div class="figure">
+    <div class="value mono">€7,698</div>
+    <div class="lab">expected per 10,000 customers</div>
+  </div>
+</section>
+
+<section aria-label="Outcome by arm">
+  <h2 class="sec" style="border:0;margin-top:0">Outcome by arm</h2>
+  <div class="cards"><article class="card muted"><h3><span class="dot" style="background:#9C9588" aria-hidden="true"></span>No E-Mail</h3><div class="big mono">€0.65</div><dl><div><dt>Customers</dt><dd class="mono">21,306</dd></div><div><dt>spend per customer</dt><dd class="mono">€0.65</dd></div><div><dt>visit rate</dt><dd class="mono">10.62%</dd></div><div><dt>conversion rate</dt><dd class="mono">0.57%</dd></div></dl></article><article class="card"><h3><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail<span class="pill">RECOMMENDED</span></h3><div class="big mono">€1.42</div><dl><div><dt>Customers</dt><dd class="mono">21,307</dd></div><div><dt>spend per customer</dt><dd class="mono">€1.42</dd></div><div><dt>visit rate</dt><dd class="mono">18.28%</dd></div><div><dt>conversion rate</dt><dd class="mono">1.25%</dd></div></dl></article><article class="card"><h3><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Women&#x27;s E-Mail</h3><div class="big mono">€1.08</div><dl><div><dt>Customers</dt><dd class="mono">21,387</dd></div><div><dt>spend per customer</dt><dd class="mono">€1.08</dd></div><div><dt>visit rate</dt><dd class="mono">15.14%</dd></div><div><dt>conversion rate</dt><dd class="mono">0.88%</dd></div></dl></article></div>
+  <figure class="chart">
+    <figcaption>Outcome by arm — spend per customer</figcaption>
+    <div id="chart-arm-bars"></div>
+    <noscript><p class="chart-note">Enable JavaScript to view the chart — the values are in the cards above.</p></noscript>
+  </figure>
+</section>
+
+<section aria-label="Primary results">
+  <p class="sec-label">01</p>
+  <h2 class="sec">Primary results</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Arm</th><th>Metric</th><th class="num">Difference</th><th class="num">95% CI</th><th class="num">p</th></tr></thead>
+    <tbody><tr><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>spend_per_customer</td><td class="num mono">€0.77</td><td class="num mono">[€0.49, €1.05]</td><td class="num mono">p<0.0001</td></tr><tr><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+7.66 pp</td><td class="num mono">[+7.00 pp, +8.32 pp]</td><td class="num mono">p<0.0001</td></tr><tr><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>conversion_rate</td><td class="num mono">+0.68 pp</td><td class="num mono">[+0.50 pp, +0.86 pp]</td><td class="num mono">p<0.0001</td></tr><tr><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Women&#x27;s E-Mail</td><td>spend_per_customer</td><td class="num mono">€0.42</td><td class="num mono">[€0.17, €0.68]</td><td class="num mono">p=0.0011</td></tr><tr><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Women&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+4.52 pp</td><td class="num mono">[+3.89 pp, +5.16 pp]</td><td class="num mono">p<0.0001</td></tr><tr><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Women&#x27;s E-Mail</td><td>conversion_rate</td><td class="num mono">+0.31 pp</td><td class="num mono">[+0.15 pp, +0.47 pp]</td><td class="num mono">p=0.0002</td></tr></tbody>
+  </table></div>
+  <p class="caption">Intervals are two-sided 95% CIs (Welch t for mean metrics; Newcombe hybrid-score CI with pooled z-test for proportions). The guardrail CI must not decline significantly (upper bound ≥ 0) for a ship recommendation.</p>
+  <figure class="chart"><figcaption>spend per customer — difference vs control (95% CI)</figcaption><div id="chart-primary-forest"></div><noscript><p class="chart-note">Enable JavaScript to view the chart — the values are in the table above.</p></noscript></figure><figure class="chart"><figcaption>conversion rate — difference vs control (95% CI)</figcaption><div id="chart-secondary-forest"></div><noscript><p class="chart-note">Enable JavaScript to view the chart — the values are in the table above.</p></noscript></figure>
+</section>
+
+<section aria-label="Segment results">
+  <p class="sec-label">02</p>
+  <h2 class="sec">Segment results</h2>
+  <p>32 segment comparisons survive Holm correction at 0.05. Largest effects (exploratory — see DESIGN.md):</p>
+  <div class="table-wrap"><table><thead><tr><th>Segment</th><th>Arm</th><th>Metric</th><th class="num">Difference</th><th class="num">95% CI</th><th class="num">Holm p</th></tr></thead><tbody><tr><td>newbie · 1</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>spend_per_customer</td><td class="num mono">€0.96</td><td class="num mono">[€0.59, €1.33]</td><td class="num mono">1.52e-05</td></tr><tr><td>channel · Web</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>spend_per_customer</td><td class="num mono">€0.85</td><td class="num mono">[€0.40, €1.30]</td><td class="num mono">0.0106</td></tr><tr><td>newbie · 1</td><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Women&#x27;s E-Mail</td><td>spend_per_customer</td><td class="num mono">€0.73</td><td class="num mono">[€0.40, €1.06]</td><td class="num mono">0.000704</td></tr><tr><td>history_segment · $500–$750</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+9.90 pp</td><td class="num mono">[+7.40 pp, +12.40 pp]</td><td class="num mono">6.51e-13</td></tr><tr><td>history_segment · $1,000 +</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+9.71 pp</td><td class="num mono">[+4.28 pp, +15.02 pp]</td><td class="num mono">0.0205</td></tr><tr><td>history_segment · $350–$500</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+8.92 pp</td><td class="num mono">[+6.54 pp, +11.29 pp]</td><td class="num mono">1.43e-11</td></tr><tr><td>history_segment · $200–$350</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+8.44 pp</td><td class="num mono">[+6.82 pp, +10.05 pp]</td><td class="num mono">1.94e-22</td></tr><tr><td>channel · Multichannel</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+8.29 pp</td><td class="num mono">[+6.26 pp, +10.33 pp]</td><td class="num mono">1.1e-13</td></tr><tr><td>newbie · 0</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+7.78 pp</td><td class="num mono">[+6.77 pp, +8.79 pp]</td><td class="num mono">4.89e-49</td></tr><tr><td>channel · Phone</td><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>visit_rate</td><td class="num mono">+7.56 pp</td><td class="num mono">[+6.62 pp, +8.51 pp]</td><td class="num mono">6.44e-53</td></tr></tbody></table></div>
+  <figure class="chart">
+    <figcaption>Top Holm-significant segment effects — spend per customer (95% CI)</figcaption>
+    <div id="chart-segments"></div>
+    <noscript><p class="chart-note">Enable JavaScript to view the chart — the values are in the table above.</p></noscript>
+  </figure>
+</section>
+
+<section aria-label="Detectable effects">
+  <p class="sec-label">03</p>
+  <h2 class="sec">Detectable effects</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Arm</th><th>Metric</th><th class="num">MDE (α=0.05, power=0.80)</th><th class="num">Control n</th><th class="num">Arm n</th></tr></thead>
+    <tbody><tr><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>spend_per_customer</td><td class="num mono">€0.41</td><td class="num mono">21,306</td><td class="num mono">21,307</td></tr><tr><td><span class="dot" style="background:#1F5AA8" aria-hidden="true"></span>Men&#x27;s E-Mail</td><td>conversion_rate</td><td class="num mono">+0.26 pp</td><td class="num mono">21,306</td><td class="num mono">21,307</td></tr><tr><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Women&#x27;s E-Mail</td><td>spend_per_customer</td><td class="num mono">€0.37</td><td class="num mono">21,306</td><td class="num mono">21,387</td></tr><tr><td><span class="dot" style="background:#C25B56" aria-hidden="true"></span>Women&#x27;s E-Mail</td><td>conversion_rate</td><td class="num mono">+0.23 pp</td><td class="num mono">21,306</td><td class="num mono">21,387</td></tr></tbody>
+  </table></div>
+  <p class="caption">An effect half the MDE would need roughly 4× the sample size.</p>
+</section>
+
+<section aria-label="Data quality">
+  <p class="sec-label">04</p>
+  <h2 class="sec">Data quality</h2>
+  <div class="stats"><div class="stat"><div class="stat-num mono">64,000</div><div class="stat-lab">rows</div></div><div class="stat"><div class="stat-num mono">0</div><div class="stat-lab">missing values</div></div><div class="stat"><div class="stat-num mono">6,562</div><div class="stat-lab">duplicate rows</div></div><div class="stat"><div class="stat-num mono">72</div><div class="stat-lab">segment comparisons</div></div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Check</th><th class="num">Value</th></tr></thead>
+    <tbody><tr><td>rows</td><td class="num mono">6.4e+04</td></tr><tr><td>columns</td><td class="num mono">12</td></tr><tr><td>missing_values_total</td><td class="num mono">0</td></tr><tr><td>duplicate_rows</td><td class="num mono">6,562</td></tr><tr><td>n_control</td><td class="num mono">2.131e+04</td></tr><tr><td>n_mens</td><td class="num mono">2.131e+04</td></tr><tr><td>n_womens</td><td class="num mono">2.139e+04</td></tr><tr><td>segment_comparisons</td><td class="num mono">72</td></tr></tbody>
+  </table></div>
+  <p class="caption">No records dropped. Exact-duplicate rows are retained and counted — dropping rows from a randomised experiment would break randomisation.</p>
+</section>
+
+<section aria-label="What this cannot tell you">
+  <p class="sec-label">05</p>
+  <h2 class="sec">What this cannot tell you</h2>
+  <ul class="limits"><li>No margins or costs: spend is revenue, not profit.</li><li>No long-term retention or repeat-purchase outcome — one-shot experiment only.</li><li>2008, single US retailer — generalisation is untested.</li><li>Visit rate is an engagement proxy; the dataset has no unsubscribe metric.</li></ul>
+</section>
+</main>
+<footer>
+  <p>Generated from reports/*.csv by experiment_audit — no numbers typed by hand ·
+  source Kevin Hillstrom / MineThatData public release (see data/manifest.json) · MD5 <code>0af45f3c7ee495ed5654b398b1aab809</code> · SHA-256 <code>0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece</code></p>
+  <p><a href="https://github.com/piyyushkumar27/email-experiment-audit">github.com/piyyushkumar27/email-experiment-audit</a> ·
+  Short-form decision record: <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/MEMO.md">MEMO.md</a> ·
+  Methods and pre-registered decision rule: <a href="https://github.com/piyyushkumar27/email-experiment-audit/blob/main/DESIGN.md">DESIGN.md</a></p>
+</footer>
+
+<script type="application/json" id="chart-data">{"arm_bars": {"id": "chart-arm-bars", "title": "Outcome by arm \u2014 spend per customer", "format": "money", "rows": [{"arm": "control", "label": "No E-Mail", "color": "#9C9588", "value": 0.6527893551112361}, {"arm": "mens", "label": "Men's E-Mail", "color": "#1F5AA8", "value": 1.422616511005773}, {"arm": "womens", "label": "Women's E-Mail", "color": "#C25B56", "value": 1.0772015710478329}]}, "forests": [{"id": "chart-primary-forest", "title": "spend per customer \u2014 difference vs control (95% CI)", "format": "money", "rows": [{"arm": "mens", "label": "Men's E-Mail", "color": "#1F5AA8", "diff": 0.7698271558945368, "ci_low": 0.4851397325684076, "ci_high": 1.0545145792206658}, {"arm": "womens", "label": "Women's E-Mail", "color": "#C25B56", "diff": 0.4244122159365967, "ci_low": 0.16895678988377877, "ci_high": 0.6798676419894147}]}, {"id": "chart-secondary-forest", "title": "conversion rate \u2014 difference vs control (95% CI)", "format": "pp", "rows": [{"arm": "mens", "label": "Men's E-Mail", "color": "#1F5AA8", "diff": 0.006805006519615695, "ci_low": 0.005014344671481533, "ci_high": 0.008640723396917826}, {"arm": "womens", "label": "Women's E-Mail", "color": "#C25B56", "diff": 0.003111057511085258, "ci_low": 0.0015016571318770087, "ci_high": 0.00474547131367293}]}], "segments": {"id": "chart-segments", "title": "Top Holm-significant segment effects \u2014 spend per customer (95% CI)", "format": "money", "rows": [{"label": "newbie \u00b7 1", "arm": "mens", "color": "#1F5AA8", "diff": 0.9600198419292101, "ci_low": 0.5937689318257573, "ci_high": 1.3262707520326629}, {"label": "channel \u00b7 Web", "arm": "mens", "color": "#1F5AA8", "diff": 0.8504486670398359, "ci_low": 0.3971560274218549, "ci_high": 1.303741306657817}, {"label": "newbie \u00b7 1", "arm": "womens", "color": "#C25B56", "diff": 0.7322877956561398, "ci_low": 0.40117531349549407, "ci_high": 1.0634002778167855}]}}</script>
+<script>
+(function(){
+"use strict";
+var data = JSON.parse(document.getElementById("chart-data").textContent);
+function money(v){ return "€" + Number(v).toFixed(2); }
+function pp(v){ return (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + " pp"; }
+function pct(v){ return (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + "%"; }
+function num(v){ return (v >= 0 ? "+" : "") + Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function plain(v){ return Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtFor(format, signed){
+  if (format === "money") return function(v){ return signed ? (v>=0?"+":"") + money(v).replace("€","€") : money(v); };
+  if (format === "pp") return pp;
+  if (format === "pct") return signed ? pct : function(v){ return (v*100).toFixed(2) + "%"; };
+  return signed ? num : plain;
+}
+function svg(tag, attrs, text){
+  var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (var k in attrs) el.setAttribute(k, attrs[k]);
+  if (text != null) el.textContent = text;
+  return el;
+}
+function forest(chart){
+  var box = document.getElementById(chart.id); if (!box) return;
+  var rows = chart.rows; if (!rows.length) return;
+  var f = fmtFor(chart.format, true);
+  var vals = [0];
+  rows.forEach(function(r){ vals.push(r.ci_low, r.ci_high); });
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  var pad = (hi - lo) * 0.15 || 0.01; lo -= pad; hi += pad;
+  var W = 720, x0 = 150, x1 = 500, H = 64 + rows.length * 52;
+  function X(v){ return x0 + (v - lo) / (hi - lo) * (x1 - x0); }
+  var s = svg("svg", {viewBox:"0 0 " + W + " " + H, role:"img", "aria-label": chart.title});
+  s.appendChild(svg("line", {x1:X(0), y1:18, x2:X(0), y2:H-34, stroke:"#6F695D", "stroke-width":1.5}));
+  var y = 44;
+  rows.forEach(function(r){
+    s.appendChild(svg("text", {x:8, y:y+4, "class":"lab"}, r.label));
+    s.appendChild(svg("line", {x1:X(r.ci_low), y1:y, x2:X(r.ci_high), y2:y, stroke:r.color, "stroke-width":3}));
+    s.appendChild(svg("line", {x1:X(r.ci_low), y1:y-6, x2:X(r.ci_low), y2:y+6, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("line", {x1:X(r.ci_high), y1:y-6, x2:X(r.ci_high), y2:y+6, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("circle", {cx:X(r.diff), cy:y, r:5, fill:r.color}));
+    s.appendChild(svg("text", {x:X(r.ci_high)+10, y:y+4}, f(r.diff) + " [" + f(r.ci_low) + ", " + f(r.ci_high) + "]"));
+    y += 52;
+  });
+  s.appendChild(svg("text", {x:X(0), y:H-12, "text-anchor":"middle", "class":"lab"}, "no effect (0)"));
+  box.appendChild(s);
+}
+function armBars(chart){
+  var box = document.getElementById(chart.id); if (!box) return;
+  var rows = chart.rows, W = 720, x0 = 170, x1 = 520, H = 34 + rows.length * 44;
+  var f = fmtFor(chart.format, false);
+  var max = Math.max.apply(null, rows.map(function(r){ return r.value; })) || 1;
+  function X(v){ return x0 + v / max * (x1 - x0); }
+  var s = svg("svg", {viewBox:"0 0 " + W + " " + H, role:"img", "aria-label": chart.title});
+  var y = 24;
+  rows.forEach(function(r){
+    s.appendChild(svg("text", {x:8, y:y+16, "class":"lab"}, r.label));
+    s.appendChild(svg("rect", {x:x0, y:y, width:Math.max(2, X(r.value)-x0), height:22, fill:r.color}));
+    s.appendChild(svg("text", {x:X(r.value)+10, y:y+16}, f(r.value)));
+    y += 44;
+  });
+  box.appendChild(s);
+}
+function segmentBars(chart){
+  var box = document.getElementById(chart.id); if (!box) return;
+  var rows = chart.rows; if (!rows.length) return;
+  var f = fmtFor(chart.format, true);
+  var vals = [0];
+  rows.forEach(function(r){ vals.push(r.ci_low, r.ci_high, r.diff); });
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  var pad = (hi - lo) * 0.12 || 0.01; lo -= pad; hi += pad;
+  var W = 720, x0 = 230, x1 = 560, H = 64 + rows.length * 36;
+  function X(v){ return x0 + (v - lo) / (hi - lo) * (x1 - x0); }
+  var s = svg("svg", {viewBox:"0 0 " + W + " " + H, role:"img", "aria-label": chart.title});
+  s.appendChild(svg("line", {x1:X(0), y1:16, x2:X(0), y2:H-28, stroke:"#6F695D", "stroke-width":1.5}));
+  var y = 40;
+  rows.forEach(function(r){
+    s.appendChild(svg("text", {x:x0-10, y:y+4, "class":"lab", "text-anchor":"end"}, r.label));
+    var bx = Math.min(X(0), X(r.diff)), bw = Math.abs(X(r.diff) - X(0));
+    s.appendChild(svg("rect", {x:bx, y:y-9, width:Math.max(2, bw), height:18, fill:r.color}));
+    s.appendChild(svg("line", {x1:X(r.ci_low), y1:y, x2:X(r.ci_high), y2:y, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("line", {x1:X(r.ci_low), y1:y-5, x2:X(r.ci_low), y2:y+5, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("line", {x1:X(r.ci_high), y1:y-5, x2:X(r.ci_high), y2:y+5, stroke:r.color, "stroke-width":2}));
+    s.appendChild(svg("text", {x:X(r.ci_high)+8, y:y+4}, f(r.diff)));
+    y += 36;
+  });
+  box.appendChild(s);
+}
+(data.forests || []).forEach(forest);
+if (data.arm_bars) armBars(data.arm_bars);
+if (data.segments) segmentBars(data.segments);
+})();
+</script>
+</body>
+</html>

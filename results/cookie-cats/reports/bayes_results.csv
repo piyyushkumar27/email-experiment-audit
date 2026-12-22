@@ -1,0 +1,2 @@
+metric,arm,posterior_mean_diff,ci_low,ci_high,prob_greater_than_zero
+retention_7,treatment,-0.0082024211292195,-0.013286232400636776,-0.0030963052840036606,0.00085

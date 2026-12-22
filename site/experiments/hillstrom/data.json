@@ -1,0 +1,123 @@
+{
+  "experiment_id": "hillstrom",
+  "title": "which e-mail campaign should the retailer send?",
+  "question": "Which e-mail campaign should the retailer send \u2014 Men's, Women's, or none \u2014 and to which segments?",
+  "dataset": "Hillstrom MineThatData E-Mail Analytics and Data Mining Challenge (2008)",
+  "source": {
+    "file": "data/raw/hillstrom.csv",
+    "sha256": "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece",
+    "md5": "0af45f3c7ee495ed5654b398b1aab809"
+  },
+  "quality": {
+    "rows": 64000,
+    "columns": 12,
+    "missing_values_total": 0,
+    "duplicate_rows": 6562,
+    "n_control": 21306,
+    "n_mens": 21307,
+    "n_womens": 21387,
+    "segment_comparisons": 72
+  },
+  "arms": {
+    "control": {
+      "arm": "control",
+      "label": "No E-Mail",
+      "n": 21306,
+      "spend_per_customer": 0.6527893551112361,
+      "visit_rate": 0.10616727682343002,
+      "conversion_rate": 0.005726086548390125
+    },
+    "mens": {
+      "arm": "mens",
+      "label": "Men's E-Mail",
+      "n": 21307,
+      "spend_per_customer": 1.422616511005773,
+      "visit_rate": 0.18275684047496127,
+      "conversion_rate": 0.01253109306800582
+    },
+    "womens": {
+      "arm": "womens",
+      "label": "Women's E-Mail",
+      "n": 21387,
+      "spend_per_customer": 1.0772015710478329,
+      "visit_rate": 0.151400383410483,
+      "conversion_rate": 0.008837144059475383
+    }
+  },
+  "arm_labels": {
+    "control": "No E-Mail",
+    "mens": "Men's E-Mail",
+    "womens": "Women's E-Mail"
+  },
+  "primary_results": [
+    {
+      "metric": "spend_per_customer",
+      "arm": "mens",
+      "diff": 0.7698271558945368,
+      "ci_low": 0.4851397325684076,
+      "ci_high": 1.0545145792206658,
+      "p_value": 1.163814968225482e-07,
+      "n_arm": 21307,
+      "n_control": 21306
+    },
+    {
+      "metric": "visit_rate",
+      "arm": "mens",
+      "diff": 0.07658956365153125,
+      "ci_low": 0.06995330808373154,
+      "ci_high": 0.08322674127411137,
+      "p_value": 5.685165482802317e-112,
+      "n_arm": 21307,
+      "n_control": 21306
+    },
+    {
+      "metric": "conversion_rate",
+      "arm": "mens",
+      "diff": 0.006805006519615695,
+      "ci_low": 0.005014344671481533,
+      "ci_high": 0.008640723396917826,
+      "p_value": 1.5232235005955427e-13,
+      "n_arm": 21307,
+      "n_control": 21306
+    },
+    {
+      "metric": "spend_per_customer",
+      "arm": "womens",
+      "diff": 0.4244122159365967,
+      "ci_low": 0.16895678988377877,
+      "ci_high": 0.6798676419894147,
+      "p_value": 0.0011293971023632495,
+      "n_arm": 21387,
+      "n_control": 21306
+    },
+    {
+      "metric": "visit_rate",
+      "arm": "womens",
+      "diff": 0.045233106587052985,
+      "ci_low": 0.03889409535998813,
+      "ci_high": 0.051574342962213596,
+      "p_value": 3.1824031593349214e-44,
+      "n_arm": 21387,
+      "n_control": 21306
+    },
+    {
+      "metric": "conversion_rate",
+      "arm": "womens",
+      "diff": 0.003111057511085258,
+      "ci_low": 0.0015016571318770087,
+      "ci_high": 0.00474547131367293,
+      "p_value": 0.00015710512910668448,
+      "n_arm": 21387,
+      "n_control": 21306
+    }
+  ],
+  "decision": {
+    "kind": "ship_primary",
+    "arm": "mens",
+    "headline": "Ship Men's E-Mail",
+    "sentence": "The 95% CI on spend-per-customer vs control is [\u20ac0.49, \u20ac1.05] (point estimate \u20ac0.77), excluding zero, and the visit-rate guardrail does not decline significantly.",
+    "expected_line": "Expected impact: about \u20ac7,698.27 per 10,000 customers.",
+    "figure": "\u20ac7,698",
+    "figure_label": "expected per 10,000 customers"
+  }
+}

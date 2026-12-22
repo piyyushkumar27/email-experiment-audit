@@ -1,0 +1,59 @@
+{
+  "generated": "2026-12-22",
+  "note": "Provenance for every dataset the toolkit can ingest. Raw files live in data/raw/ (gitignored) and are checksum-verified by the fetch scripts before any analysis. 'status' distinguishes datasets actually analysed here from the Criteo fallback described below.",
+  "datasets": [
+    {
+      "experiment_id": "hillstrom",
+      "name": "Hillstrom MineThatData e-mail marketing challenge dataset",
+      "publisher_url": "http://www.minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv",
+      "fetch_script": "scripts/download.py",
+      "local_file": "data/raw/hillstrom.csv",
+      "rows": 64000,
+      "md5": "0af45f3c7ee495ed5654b398b1aab809",
+      "sha256": "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece",
+      "licence": "Published by MineThatData for analytics education/challenge use; treated as non-commercial educational reuse. MD5 above is the publisher's published checksum for this file.",
+      "status": "analysed (results/hillstrom/)",
+      "notes": "Three arms (Mens E-Mail / Womens E-Mail / No E-Mail), 64,000 customers. 6,562 exact-duplicate rows are part of the published file and are retained (dropping would break randomisation). Byte-identical copies verified against three GitHub mirrors."
+    },
+    {
+      "experiment_id": "cookie-cats",
+      "name": "Cookie Cats mobile-game A/B test (Tactile Entertainment)",
+      "publisher_url": "DataCamp/Kaggle course release (no single canonical public URL); file used here from the public GitHub mirror github.com/ryanschaub/Mobile-Games-A-B-Testing-with-Cookie-Cats (cookie_cats.csv)",
+      "fetch_script": "scripts/download_cookie_cats.py",
+      "local_file": "data/raw/cookie_cats.csv",
+      "rows": 90189,
+      "md5": "99b48ea3d4a552fa6b27aac60a8cfddf",
+      "sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
+      "licence": "Not confirmed by a publisher licence file. The raw CSV is NOT redistributed in this repository (data/raw/ is gitignored); only derived aggregate results are published. MD5 matches the value published by an independent analysis repo (kedarnath30/ab-test-experimentation), corroborating file identity.",
+      "status": "analysed (results/cookie-cats/)",
+      "notes": "gate_30 (control, n=44,700) vs gate_40 (treatment, n=45,489); retention_1/retention_7 and sum_gamerounds. One extreme sum_gamerounds value (49,854 vs next 2,961) — retention outcomes unaffected."
+    },
+    {
+      "experiment_id": "gerber-social-pressure",
+      "name": "Gerber, Green & Larimer (2008) voter-mobilisation mail experiment",
+      "publisher_url": "Replication data for Gerber, Green & Larimer, 'Social Pressure and Voter Turnout', American Political Science Review 102(1). File used here from the public GitHub mirror github.com/TarekDib03/Analytics (Week4-Trees/Data/gerber.csv), a course replication CSV.",
+      "fetch_script": "scripts/download_gerber.py",
+      "local_file": "data/raw/gerber.csv",
+      "rows": 344084,
+      "md5": "56161c22ffa80cfc8637334891d6d402",
+      "sha256": "b04b5bb7519d4ad3b00c69c5b2d32e9f04fddee36d8f9e5d2b2f7a6054311b1c",
+      "licence": "Academic replication/teaching data; reuse for non-commercial educational analysis. Raw CSV is not redistributed in this repository (data/raw/ is gitignored); only derived aggregate results are published.",
+      "status": "analysed (results/gerber-social-pressure/) — used as the third experiment because Criteo was unreachable from the build sandbox (see criteo-uplift entry)",
+      "notes": "344,084 registered voters; arms Neighbors / Self / Hawthorne / Civic Duty mailers vs control (one-hot columns); turnout primary. Published effects (Neighbors +8.1pp etc.) reproduce from this file."
+    },
+    {
+      "experiment_id": "criteo-uplift",
+      "name": "Criteo uplift modelling dataset v2.1 (Diemert et al. 2018)",
+      "publisher_url": "https://go.criteo.net/criteo-research-uplift-v2.1.csv.gz (Criteo AI Lab)",
+      "mirror_url": "https://github.com/maks-sh/scikit-uplift-data/releases/tag/criteo-v1 (file criteo10.csv.gz, a documented 1/10 subsample)",
+      "fetch_script": "scripts/download_criteo.py",
+      "local_file": "data/raw/criteo.csv.gz (not present in this sandbox)",
+      "rows": 1397960,
+      "sha256_criteo10_csv_gz": "020cfae1dab2ab02fa3d0cea89eccbc6f1e8ad32de43afbe142fbce4aa8f8b44",
+      "sha256_full_csv_gz": "2716e1bf0fd157a93b5bf86924d9088419dfbac2022c6cd90030220634f616dc",
+      "licence": "CC BY-NC-SA 4.0 (Criteo AI Lab)",
+      "status": "NOT fetched in the build sandbox: all egress routes (official go.criteo.net, GitHub release assets, Hugging Face resolve) failed with TLS EOF. Per the task fallback clause, Gerber–Green–Larimer (2008) was run as the third experiment instead; nothing about Criteo was faked. Run scripts/download_criteo.py on an unrestricted network, then: python -m experiment_audit run --input data/raw/criteo.csv --config configs/criteo.yaml --outdir results/criteo-uplift",
+      "notes": "treatment (≈85% treated), visit/conversion outcomes, continuous/categorical features f0–f11. The 'exposure' column is post-treatment and must not be used as the treatment indicator (see configs/criteo.yaml). Config fixes a documented analysis subsample (seed 42, capped rows) if the full 13.98M rows are used."
+    }
+  ]
+}
