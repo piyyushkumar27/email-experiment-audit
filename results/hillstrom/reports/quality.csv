@@ -1,0 +1,9 @@
+check,value
+rows,64000
+columns,12
+missing_values_total,0
+duplicate_rows,6562
+n_control,21306
+n_mens,21307
+n_womens,21387
+segment_comparisons,72

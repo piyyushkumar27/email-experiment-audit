@@ -1,0 +1,113 @@
+{
+  "experiment_id": "gerber-social-pressure",
+  "title": "which voter-mobilisation mailer should be sent?",
+  "question": "Which voter-mobilisation mailer, if any, should be sent?",
+  "dataset": "Gerber, Green & Larimer (2008) social-pressure voter-mobilisation field experiment (Michigan 2006 primary)",
+  "source": {
+    "file": "data/raw/gerber.csv",
+    "sha256": "b04b5bb7519d4ad3b00c69c5b2d32e9f04fddee36d8f9e5d2b2f7a6054311b1c",
+    "md5": "56161c22ffa80cfc8637334891d6d402"
+  },
+  "quality": {
+    "rows": 344084,
+    "columns": 8,
+    "missing_values_total": 0,
+    "duplicate_rows": 342517,
+    "n_control": 191243,
+    "n_neighbors": 38201,
+    "n_self": 38218,
+    "n_hawthorne": 38204,
+    "n_civicduty": 38218,
+    "segment_comparisons": 20
+  },
+  "arms": {
+    "control": {
+      "arm": "control",
+      "label": "Control (no mail)",
+      "n": 191243,
+      "turnout_rate": 0.2966383083302395
+    },
+    "neighbors": {
+      "arm": "neighbors",
+      "label": "Neighbors mailer",
+      "n": 38201,
+      "turnout_rate": 0.3779482212507526
+    },
+    "self": {
+      "arm": "self",
+      "label": "Self mailer",
+      "n": 38218,
+      "turnout_rate": 0.3451514992935266
+    },
+    "hawthorne": {
+      "arm": "hawthorne",
+      "label": "Hawthorne mailer",
+      "n": 38204,
+      "turnout_rate": 0.3223746204585907
+    },
+    "civicduty": {
+      "arm": "civicduty",
+      "label": "Civic-duty mailer",
+      "n": 38218,
+      "turnout_rate": 0.31453765241509235
+    }
+  },
+  "arm_labels": {
+    "control": "Control (no mail)",
+    "neighbors": "Neighbors mailer",
+    "self": "Self mailer",
+    "hawthorne": "Hawthorne mailer",
+    "civicduty": "Civic-duty mailer"
+  },
+  "primary_results": [
+    {
+      "metric": "turnout_rate",
+      "arm": "neighbors",
+      "diff": 0.0813099129205131,
+      "ci_low": 0.07604417100055491,
+      "ci_high": 0.08659510552042421,
+      "p_value": 5.848663769498382e-216,
+      "n_arm": 38201,
+      "n_control": 191243
+    },
+    {
+      "metric": "turnout_rate",
+      "arm": "self",
+      "diff": 0.0485131909632871,
+      "ci_low": 0.043338640746922084,
+      "ci_high": 0.0537131162913685,
+      "p_value": 6.18452619930543e-79,
+      "n_arm": 38218,
+      "n_control": 191243
+    },
+    {
+      "metric": "turnout_rate",
+      "arm": "hawthorne",
+      "diff": 0.025736312128351202,
+      "ci_low": 0.020636896559963924,
+      "ci_high": 0.030865188174040093,
+      "p_value": 1.33709573101176e-23,
+      "n_arm": 38204,
+      "n_control": 191243
+    },
+    {
+      "metric": "turnout_rate",
+      "arm": "civicduty",
+      "diff": 0.01789934408485283,
+      "ci_low": 0.01282944095591967,
+      "ci_high": 0.023000083661721932,
+      "p_value": 3.0892049964941172e-12,
+      "n_arm": 38218,
+      "n_control": 191243
+    }
+  ],
+  "decision": {
+    "kind": "ship_primary",
+    "arm": "neighbors",
+    "headline": "Ship Neighbors mailer",
+    "sentence": "The 95% CI on turnout vs control is [+7.60 pp, +8.66 pp] (point estimate +8.13 pp), excluding zero.",
+    "expected_line": "Expected impact: about 813 additional turnout outcomes per 10,000 voters.",
+    "figure": "813",
+    "figure_label": "expected per 10,000 voters"
+  }
+}

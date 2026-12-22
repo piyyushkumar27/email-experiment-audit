@@ -1,0 +1,11 @@
+check,value
+rows,344084
+columns,8
+missing_values_total,0
+duplicate_rows,342517
+n_control,191243
+n_neighbors,38201
+n_self,38218
+n_hawthorne,38204
+n_civicduty,38218
+segment_comparisons,20

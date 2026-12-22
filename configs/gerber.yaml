@@ -1,0 +1,36 @@
+experiment_id: gerber-social-pressure
+question: "Which voter-mobilisation mailer, if any, should be sent?"
+memo_title: "which voter-mobilisation mailer should be sent?"
+population_noun: voters
+dataset_name: "Gerber, Green & Larimer (2008) social-pressure voter-mobilisation field experiment (Michigan 2006 primary)"
+dataset_source: "Public replication CSV mirrored at github.com/TarekDib03/Analytics (see data/manifest.json)"
+control_arm: control
+treatment_arms: [neighbors, self, hawthorne, civicduty]
+arm_one_hot:
+  neighbors: neighbors
+  self: self
+  hawthorne: hawthorne
+  civicduty: civicduty
+  control: control
+arm_labels: {control: "Control (no mail)", neighbors: "Neighbors mailer", self: "Self mailer", hawthorne: "Hawthorne mailer", civicduty: "Civic-duty mailer"}
+arm_short: {control: control, neighbors: neighbors, self: self, hawthorne: hawthorne, civicduty: civicduty}
+primary_metric: turnout_rate
+guardrail_metric: ""
+secondary_metric: ""
+metrics_order: [turnout_rate]
+metrics:
+  turnout_rate: {column: voting, kind: proportion, format: pp, label: turnout}
+derived_subtract:
+  age_2006: [yob, 2006]
+segments: [sex, age_2006_band]
+segment_bins:
+  age_2006:
+    edges: [0, 45, 65, 999]
+    labels: ["18-44", "45-64", "65+"]
+covariate: age_2006
+sequential_looks: [0.25, 0.5, 0.75, 1.0]
+expected_impact_per: 10000
+limitations:
+  - Historical single-election study (Michigan 2006 primary); generalisation to other elections and eras is untested.
+  - Turnout only: no cost-per-vote data, so cost-effectiveness cannot be assessed here.
+  - The source file codes sex as 0/1 without a codebook; segment labels therefore report the raw codes.

@@ -1,0 +1,85 @@
+{
+  "experiment_id": "cookie-cats",
+  "title": "does moving the first gate from level 30 to level 40 improve retention?",
+  "question": "Does moving the first progression gate from level 30 to level 40 improve retention?",
+  "dataset": "Cookie Cats mobile-game A/B test (Tactile Entertainment; DataCamp/Kaggle release)",
+  "source": {
+    "file": "data/raw/cookie_cats.csv",
+    "sha256": "5ab54d761fbddcd50de7b88e4eaf7837cba4569474f50c043a4d17ee342c46bd",
+    "md5": "99b48ea3d4a552fa6b27aac60a8cfddf"
+  },
+  "quality": {
+    "rows": 90189,
+    "columns": 5,
+    "missing_values_total": 0,
+    "duplicate_rows": 0,
+    "n_control": 44700,
+    "n_treatment": 45489,
+    "srm_chi2": 6.9024049496058275,
+    "srm_p_value": 0.00860798781083624,
+    "segment_comparisons": 12
+  },
+  "arms": {
+    "control": {
+      "arm": "control",
+      "label": "gate_30 (control)",
+      "n": 44700,
+      "retention_7": 0.19020134228187918,
+      "retention_1": 0.4481879194630872,
+      "sum_gamerounds": 52.45626398210291
+    },
+    "treatment": {
+      "arm": "treatment",
+      "label": "gate_40 (treatment)",
+      "n": 45489,
+      "retention_7": 0.18200004396667327,
+      "retention_1": 0.44228274967574577,
+      "sum_gamerounds": 51.29877552814966
+    }
+  },
+  "arm_labels": {
+    "control": "gate_30 (control)",
+    "treatment": "gate_40 (treatment)"
+  },
+  "primary_results": [
+    {
+      "metric": "retention_7",
+      "arm": "treatment",
+      "diff": -0.008201298315205913,
+      "ci_low": -0.013281940871914826,
+      "ci_high": -0.0031213026887613,
+      "p_value": 0.001554249975614329,
+      "n_arm": 45489,
+      "n_control": 44700
+    },
+    {
+      "metric": "retention_1",
+      "arm": "treatment",
+      "diff": -0.005905169787341458,
+      "ci_low": -0.012391904992707325,
+      "ci_high": 0.000582095069752226,
+      "p_value": 0.07440965529691913,
+      "n_arm": 45489,
+      "n_control": 44700
+    },
+    {
+      "metric": "sum_gamerounds",
+      "arm": "treatment",
+      "diff": -1.157488453953249,
+      "ci_low": -3.7197051164946457,
+      "ci_high": 1.4047282085881476,
+      "p_value": 0.37592438409326173,
+      "n_arm": 45489,
+      "n_control": 44700
+    }
+  ],
+  "decision": {
+    "kind": "no_ship",
+    "arm": null,
+    "headline": "Do not ship any arm",
+    "sentence": "gate_40 (treatment) significantly reduces 7-day retention: -0.82 pp (95% CI [-1.33 pp, -0.31 pp]), excluding zero on the downside. Do not ship \u2014 the primary metric moves the wrong way.",
+    "expected_line": "",
+    "figure": "\u2014",
+    "figure_label": "no ship recommendation"
+  }
+}

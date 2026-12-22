@@ -1,0 +1,32 @@
+experiment_id: hillstrom
+question: "Which e-mail campaign should the retailer send — Men's, Women's, or none — and to which segments?"
+memo_title: "which e-mail campaign should the retailer send?"
+population_noun: customers
+dataset_name: "Hillstrom MineThatData E-Mail Analytics and Data Mining Challenge (2008)"
+dataset_source: "Kevin Hillstrom / MineThatData public release (see data/manifest.json)"
+arm_col: segment
+control_arm: control
+treatment_arms: [mens, womens]
+arm_map:
+  Mens E-Mail: mens
+  Womens E-Mail: womens
+  No E-Mail: control
+arm_labels: {control: "No E-Mail", mens: "Men's E-Mail", womens: "Women's E-Mail"}
+arm_short: {control: control, mens: men, womens: women}
+primary_metric: spend_per_customer
+guardrail_metric: visit_rate
+secondary_metric: conversion_rate
+metrics_order: [spend_per_customer, visit_rate, conversion_rate]
+metrics:
+  spend_per_customer: {column: spend, kind: mean, format: money, label: spend per customer}
+  visit_rate: {column: visit, kind: proportion, format: pp, label: visit rate}
+  conversion_rate: {column: conversion, kind: proportion, format: pp, label: conversion rate}
+segments: [history_segment, channel, newbie]
+covariate: history
+sequential_looks: [0.25, 0.5, 0.75, 1.0]
+expected_impact_per: 10000
+limitations:
+  - No margins or costs: spend is revenue, not profit.
+  - No long-term retention or repeat-purchase outcome — one-shot experiment only.
+  - 2008, single US retailer — generalisation is untested.
+  - Visit rate is an engagement proxy; the dataset has no unsubscribe metric.

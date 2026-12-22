@@ -1,0 +1,9 @@
+arm,metric,look,fraction,z,bound,crossed,method
+mens,spend_per_customer,1,0.25,1.07597995156476,2.3612722964667707,False,"Pocock constant bounds, Lan-DeMets information-time fractions"
+mens,spend_per_customer,2,0.5,2.6087563862940786,2.3612722964667707,True,"Pocock constant bounds, Lan-DeMets information-time fractions"
+mens,spend_per_customer,3,0.75,4.669686642593011,2.3612722964667707,True,"Pocock constant bounds, Lan-DeMets information-time fractions"
+mens,spend_per_customer,4,1.0,5.300140358411669,2.3612722964667707,True,"Pocock constant bounds, Lan-DeMets information-time fractions"
+womens,spend_per_customer,1,0.25,1.5857180562234108,2.3612722964667707,False,"Pocock constant bounds, Lan-DeMets information-time fractions"
+womens,spend_per_customer,2,0.5,2.8343499673656565,2.3612722964667707,True,"Pocock constant bounds, Lan-DeMets information-time fractions"
+womens,spend_per_customer,3,0.75,2.7744151597374795,2.3612722964667707,True,"Pocock constant bounds, Lan-DeMets information-time fractions"
+womens,spend_per_customer,4,1.0,3.2563715760253924,2.3612722964667707,True,"Pocock constant bounds, Lan-DeMets information-time fractions"

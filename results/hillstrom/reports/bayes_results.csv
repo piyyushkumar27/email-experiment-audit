@@ -1,0 +1,3 @@
+metric,arm,posterior_mean_diff,ci_low,ci_high,prob_greater_than_zero
+spend_per_customer,mens,0.7694366740210761,0.48264105283287234,1.0563954909180233,1.0
+spend_per_customer,womens,0.42402456099884595,0.1657736153091967,0.6820443524817815,0.99955

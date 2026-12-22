@@ -1,0 +1,36 @@
+experiment_id: criteo-uplift
+question: "Does assignment to the advertising campaign increase visits and conversions?"
+memo_title: "does assignment to the advertising campaign increase visits and conversions?"
+population_noun: users
+dataset_name: "Criteo Uplift Prediction Dataset v2.1 (Diemert et al., AdKDD 2018)"
+dataset_source: "Criteo AI Lab public release, CC BY-NC-SA 4.0 (see data/manifest.json and scripts/download_criteo.py)"
+arm_col: treatment
+control_arm: control
+treatment_arms: [treatment]
+arm_map:
+  "1": treatment
+  "0": control
+arm_labels: {control: "Control (no ad)", treatment: "Treatment (ad)"}
+arm_short: {control: control, treatment: treatment}
+primary_metric: conversion_rate
+guardrail_metric: visit_rate
+secondary_metric: spend_per_customer
+metrics_order: [conversion_rate, visit_rate, spend_per_customer]
+metrics:
+  conversion_rate: {column: conversion, kind: proportion, format: pp, label: conversion rate}
+  visit_rate: {column: visit, kind: proportion, format: pp, label: visit rate}
+  spend_per_customer: {column: spend, kind: mean, format: money, label: spend per customer}
+segments: [f0_band, f1_band]
+segment_bins:
+  f0: 4
+  f1: 4
+covariate: ""
+sequential_looks: [0.25, 0.5, 0.75, 1.0]
+subsample:
+  seed: 42
+  rows: 200000
+expected_impact_per: 10000
+limitations:
+  - Features f0-f11 are anonymised with no business meaning; segment results describe the data, not a targeting mechanism.
+  - Effects pool several incrementality tests; assignment is by the documented randomisation only.
+  - Exposure is post-randomisation and is never used as the treatment definition or a covariate.

@@ -1,0 +1,10 @@
+check,value
+rows,90189.0
+columns,5.0
+missing_values_total,0.0
+duplicate_rows,0.0
+n_control,44700.0
+n_treatment,45489.0
+srm_chi2,6.9024049496058275
+srm_p_value,0.00860798781083624
+segment_comparisons,12.0

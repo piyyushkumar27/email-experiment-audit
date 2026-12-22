@@ -1,0 +1,6 @@
+arm,label,n,turnout_rate
+control,Control (no mail),191243,0.2966383083302395
+neighbors,Neighbors mailer,38201,0.3779482212507526
+self,Self mailer,38218,0.3451514992935266
+hawthorne,Hawthorne mailer,38204,0.3223746204585907
+civicduty,Civic-duty mailer,38218,0.31453765241509235
